@@ -320,6 +320,22 @@
       </div>
     </div>
 
+    <div class="card" style="border-color: #4ade80;">
+      <h2>🤖 AutoLoto</h2>
+      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Exporta os jogos <strong>pagos e pendentes</strong>. A extensão atualiza o status automaticamente quando há login.</p>
+      <div id="regResumo" class="msg" style="margin-bottom:8px;"></div>
+      <button onclick="APP.admin.exportarAutoLoto()">📤 1. Exportar para AutoLoto</button>
+      <button class="sec" onclick="APP.admin.registrar()">🧾 2. Informar comprovante (todos do carrinho)</button>
+      <div id="regLista"></div>
+    </div>
+
+    <div class="card" style="border-color:#25D366;">
+      <h2>📲 Relatório para o grupo</h2>
+      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Nomes, jogos e status. Sem valores individuais nem número de comprovante.</p>
+      <button onclick="APP.admin.relatorioWhats()" style="background:#25D366;">Gerar e copiar</button>
+      <textarea id="textoWhats" readonly style="display:none; width:100%; height:260px; background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:8px; padding:8px;"></textarea>
+    </div>
+
     <div class="card">
       <h2>📥 Exportar Relatório</h2>
       <button class="sec" onclick="APP.admin.exportarExcel()" style="background:#0ea5e9;">📊 Baixar Planilha (.CSV)</button>
@@ -360,6 +376,9 @@
 
   let estado = { participantes: {}, caixa: {}, custoJogos: 0 };
   let isAdmin = false;
+  let registro = {};
+  let registroCarregado = false;
+  let pararRegistro = null;
   let jogosTemporarios = {};
   let ultimoResultadoConferencia = "";
   let adminTimeoutId = null;
@@ -626,6 +645,7 @@
         document.getElementById('publicFooter').style.display = 'none';
         document.getElementById('adminArea').style.display = 'block';
         this.restaurarProgressoAdmin();
+        this.ouvirRegistro();
         this.renderizar();
         this.iniciarTimerInatividade();
       },
@@ -668,7 +688,7 @@
             };
           });
 
-          await set(dbAdminRef, {
+          await update(dbAdminRef, {
             pagamentos: pagamentos,
             caixa: estado.caixa || {},
             custoJogos: Number(estado.custoJogos) || 0
@@ -761,6 +781,21 @@
         } catch(e) { console.error("Erro ao restaurar progresso admin", e); }
       },
 
+      // Jogos com as mesmas dezenas (em qualquer ordem)
+      coincidentes: function(jogo, pidIgnorar, indiceIgnorar) {
+        if (!APP.utils.validarJogoCompleto(jogo)) return [];
+        const chave = j => j.split(' - ').map(Number).sort((a, b) => a - b).join('-');
+        const alvo = chave(jogo), achados = [];
+        Object.entries(estado.participantes).forEach(([pid, p]) => (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
+          if (pid === pidIgnorar && i === indiceIgnorar) return;
+          if (!APP.utils.validarJogoCompleto(j) || chave(j) !== alvo) return;
+          const r = registro[pid]?.[i];
+          const status = r?.status === 'registrado' ? ' (registrado)' : r?.status === 'carrinho' ? ' (no carrinho)' : '';
+          achados.push(`${p.nome} J${i + 1}${status}`);
+        }));
+        return achados;
+      },
+
       addParticipante: async function() {
         const nome = document.getElementById('pNome').value.trim();
         const status = document.getElementById('pStatus').value;
@@ -782,6 +817,13 @@
           else jogos.push("-");
         }
         let jogosFinais = temJogo ? jogos : ["Cadastro Manual", "-", "-"];
+        const avisos = [];
+        jogosFinais.forEach((j, i) => {
+          const iguais = this.coincidentes(j);
+          if (jogosFinais.indexOf(j) < i && APP.utils.validarJogoCompleto(j)) iguais.push('outro jogo deste cadastro');
+          if (iguais.length) avisos.push(`J${i + 1} (${j}) igual a: ${iguais.join(', ')}`);
+        });
+        if (avisos.length && !confirm(`⚠️ JOGO COINCIDENTE\n\n${avisos.join('\n')}\n\nCadastrar mesmo assim?`)) return;
 
         try {
           const novoPartRef = push(ref(db, 'bolao/participantes'));
@@ -808,6 +850,12 @@
         const p = estado.participantes[id];
         if (!p || p.pago >= CONFIG.valorCota) return;
         const falta = CONFIG.valorCota - p.pago;
+        const avisos = [];
+        (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
+          const iguais = this.coincidentes(j, id, i);
+          if (iguais.length) avisos.push(`J${i + 1} (${j}) igual a: ${iguais.join(', ')}`);
+        });
+        if (avisos.length && !confirm(`⚠️ JOGO COINCIDENTE de ${p.nome}\n\n${avisos.join('\n')}\n\nCombine a troca antes de comprar, se for o caso. Quitar mesmo assim?`)) return;
         
         const updates = {};
         updates[`participantes/${id}/pago`] = CONFIG.valorCota;
@@ -992,8 +1040,139 @@
         const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "Relatorio_Bolao.csv"; link.click();
       },
       
+      ouvirRegistro: function() {
+        if (pararRegistro) return;
+        pararRegistro = onValue(ref(db, 'bolaoAdmin/registro'), (snapshot) => {
+          registro = snapshot.val() || {};
+          registroCarregado = true;
+          this.renderizar();
+        }, (erro) => {
+          pararRegistro = null;
+          registroCarregado = false;
+          alert("Não consegui ler o status dos jogos (bolaoAdmin/registro): " + erro.message);
+        });
+      },
+
+      jogosPagos: function() {
+        const lista = [];
+        Object.entries(estado.participantes)
+          .filter(([, p]) => Number(p.pago) >= CONFIG.valorCota)
+          .sort(([, a], [, b]) => String(a.data || '').localeCompare(String(b.data || '')))
+          .forEach(([pid, p]) => {
+            (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
+              if (!j || j === '-' || j === 'Cadastro Manual') return;
+              const valido = APP.utils.validarJogoCompleto(j) && /^[\w-]+$/.test(pid);
+              const dezenas = valido ? j.split(' - ').map(n => parseInt(n, 10)).sort((a, b) => a - b)
+                .map(n => String(n).padStart(2, '0')).join(' ') : '';
+              const r = registro[pid]?.[i];
+              // Se as dezenas mudaram depois do envio, o status antigo não vale
+              const atual = r && r.dezenas === dezenas ? r : null;
+              lista.push({ id: `${pid}:${i}`, pid, i, nome: p.nome, dezenas, valido,
+                status: atual?.status || 'pendente', comprovante: atual?.comprovante || '',
+                em: r?.em || '', alterado: !!r && !atual && r.status !== 'pendente' });
+            });
+          });
+        return lista;
+      },
+
+      exportarAutoLoto: function() {
+        if (!registroCarregado) return alert("Aguarde: o status dos jogos ainda não carregou.");
+        const todos = this.jogosPagos();
+        const lista = todos.filter(g => g.valido && g.status === 'pendente');
+        if (!lista.length) return alert("Nenhum jogo pago pendente para exportar.");
+
+        const conta = st => todos.filter(g => g.status === st).length;
+        const invalidos = todos.filter(g => !g.valido).map(g => g.nome);
+        const alterados = lista.filter(g => g.alterado).map(g => g.nome);
+        const repetidos = lista.length - new Set(lista.map(g => g.dezenas)).size;
+        let resumo = `Exportar ${lista.length} jogo(s) pendente(s)?\n\nFicam de fora: ${conta('carrinho')} no carrinho e ${conta('registrado')} registrado(s).`;
+        if (invalidos.length) resumo += `\n\nJogos INVÁLIDOS ignorados de: ${invalidos.join(', ')}`;
+        if (alterados.length) resumo += `\n\nATENÇÃO, jogo alterado depois de enviado: ${alterados.join(', ')}`;
+        if (repetidos) resumo += `\n\nJogos repetidos na lista: ${repetidos}`;
+        if (!confirm(resumo)) return;
+
+        const texto = lista.map(g => `${g.dezenas} #${g.id}`).join('\n') + '\n';
+        const blob = new Blob([texto], { type: 'text/plain;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `autoloto_megasena_${new Date().toLocaleDateString('sv-SE')}.txt`;
+        link.click();
+      },
+
+      registrar: async function(id) {
+        const lista = this.jogosPagos().filter(g => g.status === 'carrinho' && (!id || g.id === id));
+        if (!lista.length) return alert("Nenhum jogo no carrinho.");
+        const numero = (prompt(`Número do comprovante para ${lista.length} jogo(s) JÁ PAGOS na Caixa:`) || '').trim();
+        if (!numero) return;
+        const updates = {};
+        lista.forEach(g => updates[`${g.pid}/${g.i}`] = { status: 'registrado', dezenas: g.dezenas, comprovante: numero, em: new Date().toISOString() });
+        try { await update(ref(db, 'bolaoAdmin/registro'), updates); }
+        catch (e) { alert("Erro ao gravar: " + e.message); }
+      },
+
+      voltarPendente: async function(id) {
+        const g = this.jogosPagos().find(x => x.id === id);
+        if (!g || !confirm(`Voltar o jogo ${g.dezenas} de ${g.nome} para PENDENTE? Ele será exportado de novo.`)) return;
+        try { await update(ref(db, 'bolaoAdmin/registro'), { [`${g.pid}/${g.i}`]: { status: 'pendente', dezenas: g.dezenas, em: new Date().toISOString() } }); }
+        catch (e) { alert("Erro ao gravar: " + e.message); }
+      },
+
+      renderizarRegistro: function() {
+        const resumo = document.getElementById('regResumo');
+        const caixa = document.getElementById('regLista');
+        if (!registroCarregado) { resumo.textContent = 'Carregando status...'; caixa.innerHTML = ''; return; }
+        const todos = this.jogosPagos().filter(g => g.valido);
+        const conta = st => todos.filter(g => g.status === st).length;
+        resumo.textContent = `Pendentes: ${conta('pendente')} • No carrinho: ${conta('carrinho')} • Registrados: ${conta('registrado')}`;
+        caixa.innerHTML = todos.filter(g => g.status !== 'pendente').map(g => `<div class="item"><div class="top"><strong>${APP.utils.esc(g.nome)} - J${g.i + 1}</strong><span class="badge ${g.status === 'registrado' ? 'ok' : 'no'}">${g.status === 'registrado' ? 'Registrado' : 'No carrinho'}</span></div>
+          <div>${g.dezenas}${g.comprovante ? ' • Comprovante: ' + APP.utils.esc(g.comprovante) : ''}</div>
+          <div class="row" style="margin-top:6px">${g.status === 'carrinho' ? `<button class="sm" data-acao="registrar" data-id="${g.id}">🧾 Registrar</button>` : ''}<button class="sm sec" data-acao="voltarPendente" data-id="${g.id}">↩ Pendente</button></div></div>`).join('');
+        caixa.querySelectorAll('button[data-acao]').forEach(b => b.onclick = () => this[b.dataset.acao](b.dataset.id));
+      },
+
+      relatorioWhats: function() {
+        if (!registroCarregado) return alert("Aguarde: o status dos jogos ainda não carregou.");
+        const rotulos = { registrado: '✅ Registrado', carrinho: '🛒 Aguardando compra', pendente: '⏳ A registrar' };
+        const pagos = this.jogosPagos();
+        const conta = { registrado: 0, carrinho: 0, pendente: 0 };
+        let aguardando = 0;
+        const blocos = Object.entries(estado.participantes)
+          .sort(([, a], [, b]) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'))
+          .map(([pid, p]) => {
+            const pago = Number(p.pago) >= CONFIG.valorCota;
+            // Remove marcadores do WhatsApp e quebras de linha do nome
+            const nome = String(p.nome || '').replace(/[*_~`\r\n]/g, ' ').trim();
+            const linhas = (Array.isArray(p.jogos) ? p.jogos : []).map((j, i) => {
+              if (!APP.utils.validarJogoCompleto(j)) return null;
+              const g = pagos.find(x => x.pid === pid && x.i === i);
+              const dezenas = j.split(' - ').map(Number).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' ');
+              if (!pago) return `J${i + 1}: ${dezenas}`;
+              const st = g?.status || 'pendente';
+              conta[st]++;
+              return `J${i + 1}: ${dezenas} ${rotulos[st]}`;
+            }).filter(Boolean);
+            if (!pago) aguardando++;
+            return [`*${nome}*${pago ? '' : ' (aguardando pagamento da cota)'}`, ...(linhas.length ? linhas : ['Jogos não cadastrados'])].join('\n');
+          });
+        if (!blocos.length) return alert("Nenhum participante.");
+
+        const agora = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        const texto = [`🍀 *BOLÃO DA VIRADA - Família Torquato's*`, `Atualizado em ${agora}`, '', blocos.join('\n\n'), '',
+          `*Resumo:* ${blocos.length} participante(s)`,
+          `✅ ${conta.registrado} registrado(s) | 🛒 ${conta.carrinho} aguardando compra | ⏳ ${conta.pendente} a registrar`,
+          ...(aguardando ? [`💰 ${aguardando} participante(s) aguardando pagamento da cota`] : []),
+          '', 'Confira seus números. Boa sorte! 🍀'].join('\n');
+
+        const caixa = document.getElementById('textoWhats');
+        caixa.value = texto;
+        caixa.style.display = 'block';
+        Promise.resolve().then(() => navigator.clipboard.writeText(texto))
+          .then(() => alert("Relatório copiado! Cole no grupo do WhatsApp."))
+          .catch(() => { caixa.select(); alert("Selecione o texto abaixo e copie (Ctrl+C)."); });
+      },
+
       exportarBackup: function() {
-        const backup = { participantes: estado.participantes, caixa: estado.caixa, custoJogos: estado.custoJogos };
+        const backup = { participantes: estado.participantes, caixa: estado.caixa, custoJogos: estado.custoJogos, registro: registro };
         const jsonStr = JSON.stringify(backup, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
         const link = document.createElement("a");
@@ -1031,7 +1210,9 @@
           }
 
           try {
-            await set(ref(db, 'bolao'), data);
+            const { registro: registroBackup, ...dadosBolao } = data;
+            await set(ref(db, 'bolao'), dadosBolao);
+            if (registroBackup) await set(ref(db, 'bolaoAdmin/registro'), registroBackup);
             alert("Backup restaurado com sucesso!");
             window.location.reload();
           } catch(err) {
@@ -1043,6 +1224,7 @@
 
       renderizar: function() {
         if(!isAdmin) return;
+        this.renderizarRegistro();
         const parts = Object.entries(estado.participantes).map(([id, p]) => ({ id, ...p }));
         const tot = parts.length;
         const arr = parts.reduce((s,p) => s + (p.pago||0), 0);
@@ -1073,7 +1255,7 @@
 
         document.getElementById('listaPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : parts.map(p => {
           const f = CONFIG.valorCota - p.pago;
-          let jHtml = (p.jogos && p.jogos[0] !== "Cadastro Manual") ? p.jogos.map((j, i) => `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i+1}:</span>${j.split(' - ').map(n => `<div class="bola-num">${APP.utils.esc(n)}</div>`).join('')}</div>`).join('') : '<small style="color:#94a3b8;">Jogos no papel.</small>';
+          let jHtml = (p.jogos && p.jogos[0] !== "Cadastro Manual") ? p.jogos.map((j, i) => `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i+1}:</span>${j.split(' - ').map(n => `<div class="bola-num">${APP.utils.esc(n)}</div>`).join('')}${this.coincidentes(j, p.id, i).length ? `<div style="width:100%; color:#fbbf24; font-size:0.75rem;">⚠️ Coincidente com ${APP.utils.esc(this.coincidentes(j, p.id, i).join(', '))}</div>` : ''}</div>`).join('') : '<small style="color:#94a3b8;">Jogos no papel.</small>';
           
           return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Quitado':'Falta '+APP.utils.brl(f)}</span></div>${jHtml}<div class="row" style="margin-top:8px">${f > 0 ? `<button class="sm" onclick="APP.admin.quitar('${p.id}')">✔ Quitar</button>` : `<button class="sm sec" onclick="APP.admin.estornar('${p.id}')">↩ Estornar</button>`}<button class="sm danger" onclick="APP.admin.excluir('${p.id}')">✕ Excluir</button></div></div>`;
         }).join('');
