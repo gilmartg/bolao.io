@@ -1,0 +1,11 @@
+# Saída local do site
+_site/
+
+# Backups locais (contêm dados pessoais; nunca versionar)
+backups/
+*.local.json
+
+# Ambiente
+.env
+.env.*
+*.log

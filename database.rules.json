@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "bolao": {
+      ".read": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'",
+      ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'",
+      "config": {
+        ".read": true
+      },
+      "participantes": {
+        "$id": {
+          ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1' || (!data.exists() && newData.child('pago').val() === 0 && newData.child('status').val() === 'pendente' && newData.child('nome').isString() && newData.child('nome').val().length > 0 && newData.child('nome').val().length <= 80 && newData.child('jogos').child('0').isString() && newData.child('jogos').child('1').isString() && newData.child('jogos').child('2').isString() && !newData.child('jogos').child('3').exists())"
+        }
+      }
+    },
+    "bolaoAdmin": {
+      ".read": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'",
+      ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'"
+    }
+  }
+}

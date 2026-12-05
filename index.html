@@ -114,7 +114,7 @@
         </ul>
       </div>
       <label>Seu Nome Completo:</label>
-      <input type="text" id="pubNome" class="input-nome" placeholder="Ex: João da Silva" />
+      <input type="text" id="pubNome" class="input-nome" placeholder="Ex: João da Silva" maxlength="80" />
       <button class="btn-principal" onclick="APP.publico.abrirJogos()">Cadastrar Jogos</button>
     </div>
 
@@ -183,7 +183,7 @@
   </div>
 </div>
 
-<div class="footer" id="publicFooter">🍀 Boa sorte a todos! <br><span onclick="APP.admin.login()" style="opacity:0.5;">Área do Administrador</span></div>
+<div class="footer" id="publicFooter">🍀 Boa sorte a todos! <br><span onclick="APP.admin.login()" style="opacity:0.5;">Área do Administrador</span><div style="font-size:0.7rem; opacity:0.35; margin-top:6px;">v<span id="versaoApp">1.0.0</span></div></div>
 
 <!-- PAINEL ADMIN -->
 <div id="adminArea">
@@ -191,7 +191,7 @@
     <h1 class="admin-title" style="margin:0;">🍀 Painel Admin</h1>
     <button class="sm danger" onclick="APP.admin.logout()">Sair</button>
   </div>
-  <div class="sub">Família Torquato's • Mega-Sena</div>
+  <div class="sub">Família Torquato's • Mega-Sena • v<span id="versaoAdmin">1.0.0</span></div>
 
   <div class="tab active" id="tab-painel">
     <div class="card">
@@ -214,7 +214,7 @@
   <div class="tab" id="tab-part">
     <div class="card">
       <h2>👥 Cadastrar manualmente</h2>
-      <input id="pNome" placeholder="Nome" />
+      <input id="pNome" placeholder="Nome" maxlength="80" />
       <label style="font-size:0.8rem; color:#94a3b8; display:block; margin-bottom:5px;">Status do Pagamento:</label>
       <select id="pStatus" style="margin-bottom:15px;">
         <option value="pendente">Pendente (Aguardando PIX)</option>
@@ -371,7 +371,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    senhaAdminHash: "rGJbVzuhLnYfuEgdToE1UYOFHpo1"
+    versao: "1.0.0"
   };
 
   let estado = { participantes: {}, caixa: {}, custoJogos: 0 };
@@ -395,17 +395,43 @@
   const dbRef = ref(db, 'bolao'); 
   const dbAdminRef = ref(db, 'bolaoAdmin');
 
-  onValue(dbRef, (snapshot) => {
+  let pararDados = null;
+
+  function aplicarDados(data) {
+    data = data || {};
+    estado.participantes = (data.participantes && typeof data.participantes === 'object') ? data.participantes : {};
+    estado.caixa = (data.caixa && typeof data.caixa === 'object') ? data.caixa : {};
+    estado.custoJogos = Number(data.custoJogos) || 0;
+  }
+
+  async function carregarDadosIniciais() {
     try {
-      const data = snapshot.val();
-      if (data) {
-        estado.participantes = data.participantes || {};
-        estado.caixa = data.caixa || {};
-        estado.custoJogos = data.custoJogos || 0;
+      const snapshot = await get(dbRef);
+      aplicarDados(snapshot.val());
+    } catch (error) {
+      console.error("Erro ao carregar os dados iniciais do bolão:", error);
+    }
+  }
+
+  function ouvirDados() {
+    if (pararDados) return;
+    pararDados = onValue(dbRef, (snapshot) => {
+      try {
+        aplicarDados(snapshot.val());
         if (isAdmin) APP.admin.renderizar();
-      }
-    } catch (error) { console.error(error); }
-  });
+      } catch (error) { console.error(error); }
+    }, (error) => {
+      console.error("Erro ao ler os dados do bolão:", error);
+    });
+  }
+
+  function pararOuvirDados() {
+    if (pararDados) {
+      pararDados();
+      pararDados = null;
+    }
+    estado = { participantes: {}, caixa: {}, custoJogos: 0 };
+  }
 
   window.APP = {
     utils: {
@@ -706,6 +732,7 @@
         try {
           await signOut(auth);
           isAdmin = false;
+          pararOuvirDados();
           sessionStorage.removeItem('bolao_admin_progresso');
           sessionStorage.removeItem('bolao_progresso');
           window.location.reload();
@@ -848,8 +875,9 @@
       
       quitar: async function(id) {
         const p = estado.participantes[id];
-        if (!p || p.pago >= CONFIG.valorCota) return;
-        const falta = CONFIG.valorCota - p.pago;
+        const pagoAtual = Number(p?.pago) || 0;
+        if (!p || pagoAtual >= CONFIG.valorCota) return;
+        const falta = CONFIG.valorCota - pagoAtual;
         const avisos = [];
         (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
           const iguais = this.coincidentes(j, id, i);
@@ -870,13 +898,14 @@
       
       estornar: async function(id) {
         const p = estado.participantes[id];
-        if (!p || p.pago === 0 || !confirm(`Desfazer pagamento de ${p.nome}?`)) return;
+        const pagoAtual = Number(p?.pago) || 0;
+        if (!p || pagoAtual <= 0 || !confirm(`Desfazer pagamento de ${p.nome}?`)) return;
         
         const updates = {};
         updates[`participantes/${id}/pago`] = 0;
         updates[`participantes/${id}/status`] = 'pendente';
         const novoCaixaKey = push(ref(db, 'bolao/caixa')).key;
-        updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno - ${p.nome}`, valor: p.pago, data: new Date().toISOString() };
+        updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno - ${p.nome}`, valor: pagoAtual, data: new Date().toISOString() };
         
         try {
           await update(ref(db, 'bolao'), updates);
@@ -885,13 +914,14 @@
       
       excluir: async function(id) {
         const p = estado.participantes[id];
+        const pagoAtual = Number(p?.pago) || 0;
         if (!p || !confirm(`Remover ${p.nome}?`)) return;
         
         const updates = {};
         updates[`participantes/${id}`] = null;
-        if (p.pago > 0) {
+        if (pagoAtual > 0) {
           const novoCaixaKey = push(ref(db, 'bolao/caixa')).key;
-          updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno exclusão - ${p.nome}`, valor: p.pago, data: new Date().toISOString() };
+          updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno exclusão - ${p.nome}`, valor: pagoAtual, data: new Date().toISOString() };
         }
         
         try {
@@ -1030,11 +1060,16 @@
         let csv = "Nome;Jogo 1;Jogo 2;Jogo 3;Status;Pago (R$);Data\n";
         const escCsv = APP.utils.csvEscape;
         Object.values(estado.participantes).forEach(p => {
-          const status = p.pago >= CONFIG.valorCota ? "PAGO" : "PENDENTE";
-          const j1 = p.jogos?.[0] || "", j2 = p.jogos?.[1] || "", j3 = p.jogos?.[2] || "";
+          const pago = Number(p.pago) || 0;
+          const jogos = Array.isArray(p.jogos) ? p.jogos : [];
+          const status = pago >= CONFIG.valorCota ? "PAGO" : "PENDENTE";
+          const j1 = jogos[0] || "", j2 = jogos[1] || "", j3 = jogos[2] || "";
           let dataFormatada = "Sem data";
-          if (p.data) { const d = new Date(p.data); dataFormatada = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR'); }
-          csv += `${escCsv(p.nome)};${escCsv(j1)};${escCsv(j2)};${escCsv(j3)};${escCsv(status)};${escCsv(p.pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
+          if (p.data) {
+            const d = new Date(p.data);
+            if (!isNaN(d)) dataFormatada = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR');
+          }
+          csv += `${escCsv(p.nome)};${escCsv(j1)};${escCsv(j2)};${escCsv(j3)};${escCsv(status)};${escCsv(pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
         });
         const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "Relatorio_Bolao.csv"; link.click();
@@ -1126,7 +1161,7 @@
         resumo.textContent = `Pendentes: ${conta('pendente')} • No carrinho: ${conta('carrinho')} • Registrados: ${conta('registrado')}`;
         caixa.innerHTML = todos.filter(g => g.status !== 'pendente').map(g => `<div class="item"><div class="top"><strong>${APP.utils.esc(g.nome)} - J${g.i + 1}</strong><span class="badge ${g.status === 'registrado' ? 'ok' : 'no'}">${g.status === 'registrado' ? 'Registrado' : 'No carrinho'}</span></div>
           <div>${g.dezenas}${g.comprovante ? ' • Comprovante: ' + APP.utils.esc(g.comprovante) : ''}</div>
-          <div class="row" style="margin-top:6px">${g.status === 'carrinho' ? `<button class="sm" data-acao="registrar" data-id="${g.id}">🧾 Registrar</button>` : ''}<button class="sm sec" data-acao="voltarPendente" data-id="${g.id}">↩ Pendente</button></div></div>`).join('');
+          <div class="row" style="margin-top:6px">${g.status === 'carrinho' ? `<button class="sm" data-acao="registrar" data-id="${APP.utils.esc(g.id)}">🧾 Registrar</button>` : ''}<button class="sm sec" data-acao="voltarPendente" data-id="${APP.utils.esc(g.id)}">↩ Pendente</button></div></div>`).join('');
         caixa.querySelectorAll('button[data-acao]').forEach(b => b.onclick = () => this[b.dataset.acao](b.dataset.id));
       },
 
@@ -1171,8 +1206,16 @@
           .catch(() => { caixa.select(); alert("Selecione o texto abaixo e copie (Ctrl+C)."); });
       },
 
-      exportarBackup: function() {
+      exportarBackup: async function() {
+        let config = null;
+        try {
+          const configSnap = await get(ref(db, 'bolao/config'));
+          config = configSnap.exists() ? configSnap.val() : null;
+        } catch (e) {
+          console.warn("Não foi possível incluir o config no backup:", e);
+        }
         const backup = { participantes: estado.participantes, caixa: estado.caixa, custoJogos: estado.custoJogos, registro: registro };
+        if (config) backup.config = config;
         const jsonStr = JSON.stringify(backup, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
         const link = document.createElement("a");
@@ -1200,7 +1243,7 @@
           
           const numPart = Object.keys(data.participantes).length;
           
-          APP.admin.exportarBackup();
+          await APP.admin.exportarBackup();
           
           const confirmacao = prompt(`⚠️ ATENÇÃO: Você está prestes a RESTAURAR um backup com ${numPart} participantes.\n\nUm backup do estado atual foi baixado automaticamente.\n\nDigite "CONFIRMAR" para prosseguir:`);
           
@@ -1211,6 +1254,15 @@
 
           try {
             const { registro: registroBackup, ...dadosBolao } = data;
+            // Backups antigos não têm config; preserva o config atual em vez de apagá-lo.
+            if (!dadosBolao.config) {
+              try {
+                const configSnap = await get(ref(db, 'bolao/config'));
+                if (configSnap.exists()) dadosBolao.config = configSnap.val();
+              } catch (e) {
+                console.warn("Não foi possível preservar o config:", e);
+              }
+            }
             await set(ref(db, 'bolao'), dadosBolao);
             if (registroBackup) await set(ref(db, 'bolaoAdmin/registro'), registroBackup);
             alert("Backup restaurado com sucesso!");
@@ -1227,10 +1279,10 @@
         this.renderizarRegistro();
         const parts = Object.entries(estado.participantes).map(([id, p]) => ({ id, ...p }));
         const tot = parts.length;
-        const arr = parts.reduce((s,p) => s + (p.pago||0), 0);
+        const arr = parts.reduce((s,p) => s + (Number(p.pago) || 0), 0);
         const dev = tot * CONFIG.valorCota;
         const falta = dev - arr;
-        const custo = estado.custoJogos || 0;
+        const custo = Number(estado.custoJogos) || 0;
         const saldo = arr - custo;
 
         document.getElementById('kPart').textContent = tot;
@@ -1249,16 +1301,30 @@
         document.getElementById('alertaSaldo').innerHTML = saldo < 0 ? `<div class="msg" style="color:var(--danger);">⚠️ Gastou mais do que arrecadou.</div>` : (falta > 0 ? `<div class="msg">Faltam receber <b>${APP.utils.brl(falta)}</b>.</div>` : `<div class="msg pos">✅ Tudo pago!</div>`);
 
         document.getElementById('resumoPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : parts.map(p => {
-          const f = CONFIG.valorCota - p.pago;
+          const f = CONFIG.valorCota - (Number(p.pago) || 0);
           return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Pago':'Devendo '+APP.utils.brl(f)}</span></div></div>`;
         }).join('');
 
         document.getElementById('listaPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : parts.map(p => {
-          const f = CONFIG.valorCota - p.pago;
-          let jHtml = (p.jogos && p.jogos[0] !== "Cadastro Manual") ? p.jogos.map((j, i) => `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i+1}:</span>${j.split(' - ').map(n => `<div class="bola-num">${APP.utils.esc(n)}</div>`).join('')}${this.coincidentes(j, p.id, i).length ? `<div style="width:100%; color:#fbbf24; font-size:0.75rem;">⚠️ Coincidente com ${APP.utils.esc(this.coincidentes(j, p.id, i).join(', '))}</div>` : ''}</div>`).join('') : '<small style="color:#94a3b8;">Jogos no papel.</small>';
-          
-          return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Quitado':'Falta '+APP.utils.brl(f)}</span></div>${jHtml}<div class="row" style="margin-top:8px">${f > 0 ? `<button class="sm" onclick="APP.admin.quitar('${p.id}')">✔ Quitar</button>` : `<button class="sm sec" onclick="APP.admin.estornar('${p.id}')">↩ Estornar</button>`}<button class="sm danger" onclick="APP.admin.excluir('${p.id}')">✕ Excluir</button></div></div>`;
+          const f = CONFIG.valorCota - (Number(p.pago) || 0);
+          const jogos = Array.isArray(p.jogos) ? p.jogos : [];
+          const jHtml = (jogos.length && jogos[0] !== "Cadastro Manual")
+            ? jogos.map((j, i) => {
+                if (typeof j !== 'string' || !j || j === '-') return '';
+                const iguais = this.coincidentes(j, p.id, i);
+                return `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i+1}:</span>${j.split(' - ').map(n => `<div class="bola-num">${APP.utils.esc(n)}</div>`).join('')}${iguais.length ? `<div style="width:100%; color:#fbbf24; font-size:0.75rem;">⚠️ Coincidente com ${APP.utils.esc(iguais.join(', '))}</div>` : ''}</div>`;
+              }).join('')
+            : '<small style="color:#94a3b8;">Jogos no papel.</small>';
+          const idSeguro = APP.utils.esc(p.id);
+          const botoes = f > 0
+            ? `<button class="sm" data-acao="quitar" data-id="${idSeguro}">✔ Quitar</button>`
+            : `<button class="sm sec" data-acao="estornar" data-id="${idSeguro}">↩ Estornar</button>`;
+          return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Quitado':'Falta '+APP.utils.brl(f)}</span></div>${jHtml}<div class="row" style="margin-top:8px">${botoes}<button class="sm danger" data-acao="excluir" data-id="${idSeguro}">✕ Excluir</button></div></div>`;
         }).join('');
+
+        document.querySelectorAll('#listaPart button[data-acao]').forEach(btn => {
+          btn.addEventListener('click', () => this[btn.dataset.acao](btn.dataset.id));
+        });
 
         const caixaArray = Object.values(estado.caixa || {});
         document.getElementById('finHist').innerHTML = (!caixaArray.length) ? '<div class="empty">Sem movimentações.</div>' : caixaArray.sort((a,b) => new Date(b.data) - new Date(a.data)).map(c => `<div class="flexline"><span>${APP.utils.esc(c.desc)}<small style="color:#94a3b8;display:block">${new Date(c.data).toLocaleString('pt-BR')}</small></span><b class="${c.tipo==='entrada'?'pos':'neg'}">${c.tipo==='entrada'?'+':'-'} ${APP.utils.brl(c.valor)}</b></div>`).join('');
@@ -1308,12 +1374,18 @@
   document.getElementById('inputCusto').addEventListener('input', () => APP.admin.salvarProgressoAdmin());
 
   APP.publico.restaurarProgresso();
+  document.getElementById('versaoApp').textContent = CONFIG.versao;
+  document.getElementById('versaoAdmin').textContent = CONFIG.versao;
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     isAdmin = !!user;
     if (isAdmin) {
+      await carregarDadosIniciais();
+      if (!isAdmin || !auth.currentUser) return;
+      ouvirDados();
       APP.admin.abrirPainelAdmin();
     } else {
+      pararOuvirDados();
       document.getElementById('publicArea').style.display = 'block';
       document.getElementById('publicFooter').style.display = 'block';
       document.getElementById('adminArea').style.display = 'none';
