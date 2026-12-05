@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag para publicar (ex.: v1.0.0 ou producao-2026-12-05)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,8 +27,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Validar referência manual
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          case "$REF" in
+            v*|producao-*) ;;
+            *) echo "Use uma tag v* ou producao-*"; exit 1 ;;
+          esac
+
       - name: Checkout da tag
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Preparar site
         run: |

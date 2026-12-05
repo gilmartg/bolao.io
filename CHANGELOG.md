@@ -9,7 +9,7 @@ Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 - Consolidação da versão que estava em produção (`dev-update`) na `master`.
 - Exportação para AutoLoto, registro de comprovante e relatório para o grupo do WhatsApp.
 - Aviso de jogos coincidentes entre participantes.
-- Deploy do GitHub Pages por tag (`v*`) via GitHub Actions.
+- Deploy do GitHub Pages por tag (`v*`) via GitHub Actions, com deploy manual de uma tag para rollback.
 - Regras do Firebase versionadas em `database.rules.json`.
 - Versão visível no rodapé e no painel admin.
 

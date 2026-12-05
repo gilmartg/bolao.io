@@ -86,9 +86,12 @@ Depois disso, a `dev-update` deixa de publicar. Mantenha a branch congelada como
 
 ### Rollback
 
-- **Código:** Actions → workflow da tag anterior → **Re-run all jobs**. A tag é imutável e o deploy usa exatamente aquele commit.
-- **Código (caso o Pages ainda esteja na `dev-update`):** restaure a branch para o commit `0c4f0f1` (tag `producao-2026-12-05`).
+- **Código (versões novas):** Actions → workflow da tag anterior → **Re-run all jobs**. A tag é imutável e o deploy usa exatamente aquele commit.
+- **Código (volta para a produção antiga):** Actions → **Deploy produção (tag)** → **Run workflow** → informe `producao-2026-12-05`. Esse deploy manual funciona mesmo que o commit antigo não tenha o workflow.
+- **Código (enquanto o Pages ainda estiver na `dev-update`):** restaure a branch para o commit `0c4f0f1` (tag `producao-2026-12-05`).
 - **Dados:** use o backup JSON exportado antes da release. O backup não volta sozinho com o código.
+
+Não use force-push em `master` nem mova tags. O rollback é um novo deploy do mesmo commit antigo.
 
 Nunca mova nem apague tags de release. Se precisar de uma correção, crie uma nova versão (`v1.0.1`).
 
