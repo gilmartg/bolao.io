@@ -94,88 +94,51 @@
   .num-input-admin { width: 100%; padding: 10px 0; text-align: center; font-size: 1.2rem; font-weight: bold; border: 2px solid #475569; border-radius: 6px; color: #fff; background: var(--bg-admin); margin: 0; }
   .num-input-admin:focus { outline: none; border-color: var(--accent); }
   .num-input-admin.erro { border-color: var(--danger); background: #7f1d1d; animation: tremer 0.3s; }
+  details.item > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  details.item > summary::-webkit-details-marker { display: none; }
+  details.item > summary::before { content: '▸'; margin-right: 6px; color: #94a3b8; }
+  details.item[open] > summary::before { content: '▾'; }
+  details.item > summary strong { flex: 1; }
+  .badge.warn { background: #78350f; color: #fde68a; }
+  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .cfg-grid label { font-size: .75rem; color: #94a3b8; margin-top: 4px; display: block; }
 </style>
 </head>
 <body>
 
 <div id="publicArea">
-  <div class="public-header"><h1>🍀 Bolão da Virada</h1><p>Família Torquato's</p></div>
+  <div class="public-header"><h1 id="pubTitulo">🍀 Bolão</h1><p id="pubSub"></p></div>
   <div class="card-pub">
     <h2>Faça sua fé!</h2>
     <div id="areaInicial">
-      <div class="card-regras">
-        <h3>📋 Regras e Valores</h3>
-        <p><strong>Valor Total: R$ 20,00</strong></p>
-        <p style="font-size: 0.85rem; margin-top: -5px; margin-bottom: 10px;">(3 jogos a R$ 6,00 cada (R$ 18,00), mais R$ 2,00 de taxa de administração, totalizando R$ 20,00)</p>
-        <ul>
-          <li>Cada jogo deve ter <strong>6 números</strong>.</li>
-          <li>Os números devem ser de <strong>01 a 60</strong> (Proibido o 00).</li>
-          <li><strong>Não repita</strong> o mesmo número no mesmo jogo.</li>
-        </ul>
-      </div>
+      <div class="card-regras" id="pubRegras"></div>
       <label>Seu Nome Completo:</label>
       <input type="text" id="pubNome" class="input-nome" placeholder="Ex: João da Silva" maxlength="80" />
       <button class="btn-principal" onclick="APP.publico.abrirJogos()">Cadastrar Jogos</button>
     </div>
 
     <div id="areaJogos" style="display:none;">
-      <label>Seus 3 Jogos:</label>
-      <div class="jogo-bloco">
-        <h3>Jogo 1</h3>
-        <div class="inputs-grid" id="grid-j1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '1')" onblur="completaZero(this, 'jogo', '1')" data-jogo="1">
-        </div>
-        <button class="btn-surpresinha" onclick="APP.publico.gerarAleatorio('1')">✨ Completar Jogo 1</button>
-      </div>
-      <div class="jogo-bloco">
-        <h3>Jogo 2</h3>
-        <div class="inputs-grid" id="grid-j2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '2')" onblur="completaZero(this, 'jogo', '2')" data-jogo="2">
-        </div>
-        <button class="btn-surpresinha" onclick="APP.publico.gerarAleatorio('2')">✨ Completar Jogo 2</button>
-      </div>
-      <div class="jogo-bloco">
-        <h3>Jogo 3</h3>
-        <div class="inputs-grid" id="grid-j3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '3')" onblur="completaZero(this, 'jogo', '3')" data-jogo="3">
-        </div>
-        <button class="btn-surpresinha" onclick="APP.publico.gerarAleatorio('3')">✨ Completar Jogo 3</button>
-      </div>
+      <label id="pubJogosTitulo">Seus Jogos:</label>
+      <div id="pubJogos"></div>
       <button class="btn-confirmar-jogos" onclick="APP.publico.confirmarJogos()">Confirmar Jogos</button>
     </div>
 
     <div id="areaRevisao" class="revisao-bloco">
       <label>Confira seus jogos:</label>
-      <div class="revisao-item" id="rev-1"><div><span style="font-size: 0.8rem; color: #475569; display: block; margin-bottom: 5px;">Jogo 1</span><div class="bolinhas-revisao" id="bolinhas-1"></div></div><button class="btn-editar" onclick="APP.publico.editarJogo(1)">✏️ Editar</button></div>
-      <div class="revisao-item" id="rev-2"><div><span style="font-size: 0.8rem; color: #475569; display: block; margin-bottom: 5px;">Jogo 2</span><div class="bolinhas-revisao" id="bolinhas-2"></div></div><button class="btn-editar" onclick="APP.publico.editarJogo(2)">✏️ Editar</button></div>
-      <div class="revisao-item" id="rev-3"><div><span style="font-size: 0.8rem; color: #475569; display: block; margin-bottom: 5px;">Jogo 3</span><div class="bolinhas-revisao" id="bolinhas-3"></div></div><button class="btn-editar" onclick="APP.publico.editarJogo(3)">✏️ Editar</button></div>
+      <div id="pubRevisao"></div>
       <button class="btn-principal" style="margin-top: 15px;" onclick="APP.publico.gerarPix()">Confirmar e Gerar PIX</button>
     </div>
 
     <div id="pixArea" class="pix-box">
       <div id="mensagemSucesso" style="display:none; margin-bottom: 15px; background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; font-weight: bold; border: 1px solid #86efac;">✅ Jogos registrados com sucesso!</div>
-      <p style="font-weight:bold; color:var(--primary); margin-bottom:10px; font-size:1.1rem;">Pague com PIX:</p>
-      <img src="QRCODE_Mercado Pago.jpg" alt="QR Code PIX" onerror="this.style.display='none'">
+      <div id="pixPagar"><p style="font-weight:bold; color:var(--primary); margin-bottom:10px; font-size:1.1rem;">Pague com PIX:</p>
+      <img id="pixImg" src="QRCODE_Mercado Pago.jpg" alt="QR Code PIX" onerror="this.style.display='none'">
       <p style="font-size:0.9rem; color:#333; font-weight:bold; margin-bottom:10px;">Ou copie o código abaixo:</p>
       <div class="pix-code" onclick="APP.utils.copiarPix()">Clique para copiar o código PIX</div>
       
-      <p style="font-size:0.9rem; color:#666; margin-top:15px; margin-bottom:10px;">Após pagar, envie o comprovante no grupo:</p>
-      <a href="https://chat.whatsapp.com/GGkJKg4cr9w37ltOiF7UbK" target="_blank" style="display:flex; justify-content:center; align-items:center; gap:8px; background:#25D366; color:#fff; text-decoration:none; padding:14px; border-radius:8px; font-weight:bold; font-size:1.1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+      </div><p id="pixSem" style="display:none; font-weight:bold; color:#333;">Combine o pagamento com o organizador do bolão.</p>
+      <p id="txtGrupo" style="font-size:0.9rem; color:#666; margin-top:15px; margin-bottom:10px;">Após pagar, envie o comprovante no grupo:</p>
+      <a id="linkGrupo" href="#" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:center; align-items:center; gap:8px; background:#25D366; color:#fff; text-decoration:none; padding:14px; border-radius:8px; font-weight:bold; font-size:1.1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
         📲 Enviar Comprovante no Grupo
       </a>
       
@@ -183,15 +146,26 @@
   </div>
 </div>
 
-<div class="footer" id="publicFooter">🍀 Boa sorte a todos! <br><span onclick="APP.admin.login()" style="opacity:0.5;">Área do Administrador</span><div style="font-size:0.7rem; opacity:0.35; margin-top:6px;">v<span id="versaoApp">1.0.0</span></div></div>
+<div class="footer" id="publicFooter">🍀 Boa sorte a todos! <br><span onclick="APP.admin.login()" style="opacity:0.5;">Área do Administrador</span><div style="font-size:0.7rem; opacity:0.35; margin-top:6px;">v<span id="versaoApp">1.1.0</span></div></div>
+
+<form id="adminLogin" class="card-pub" style="display:none; margin-top:16px;" onsubmit="APP.admin.loginSubmit(event)">
+  <h2>Área do Administrador</h2>
+  <label for="adminEmail">E-mail</label>
+  <input id="adminEmail" type="email" autocomplete="username" required maxlength="120" style="margin-bottom:10px;">
+  <label for="adminSenha">Senha</label>
+  <input id="adminSenha" type="password" autocomplete="current-password" required maxlength="200" style="margin-bottom:10px;">
+  <button class="btn-principal" type="submit">Entrar</button>
+  <button class="btn-principal sec" type="button" style="background:#475569;" onclick="APP.admin.loginCancelar()">Cancelar</button>
+</form>
 
 <!-- PAINEL ADMIN -->
 <div id="adminArea">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-    <h1 class="admin-title" style="margin:0;">🍀 Painel Admin</h1>
+    <h1 class="admin-title" style="margin:0;">🍀 Painel Admin <small style="font-size:0.7rem; opacity:0.5;">v<span id="versaoAdmin">1.1.0</span></small></h1>
     <button class="sm danger" onclick="APP.admin.logout()">Sair</button>
   </div>
-  <div class="sub">Família Torquato's • Mega-Sena • v<span id="versaoAdmin">1.0.0</span></div>
+  <div class="sub" id="admSub"></div>
+  <div class="row" style="margin-bottom:8px;"><select id="selBolao" onchange="APP.admin.trocarBolao(this.value)"></select><button class="sm sec" style="flex:0 0 auto;" onclick="APP.admin.novoBolao()">+ Novo bolão</button></div>
 
   <div class="tab active" id="tab-painel">
     <div class="card">
@@ -207,6 +181,7 @@
         <b id="kSaldo" style="font-size:1.3rem; display:block; color:#4ade80;">R$ 0</b>
       </div>
       <div id="alertaSaldo" style="margin-top:10px;"></div>
+      <div id="alertaDup" style="margin-top:8px;"></div>
     </div>
     <div class="card"><h2>💸 Situação por participante</h2><div id="resumoPart"></div></div>
   </div>
@@ -218,46 +193,17 @@
       <label style="font-size:0.8rem; color:#94a3b8; display:block; margin-bottom:5px;">Status do Pagamento:</label>
       <select id="pStatus" style="margin-bottom:15px;">
         <option value="pendente">Pendente (Aguardando PIX)</option>
-        <option value="pago">Pago (R$ 20,00 recebidos)</option>
+        <option value="pago" id="optPago">Pago</option>
       </select>
-      <p style="font-size:0.8rem; color:#94a3b8; margin: 10px 0 5px;">Jogos (opcional):</p>
-      <div class="jogo-bloco" style="background: var(--bg-admin); border-color: var(--border-dark); padding: 10px; margin-bottom: 10px;">
-        <h3 style="color:#38bdf8; font-size:0.85rem; margin-bottom:5px;">Jogo 1</h3>
-        <div class="inputs-grid">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '1')" onblur="completaZero(this, 'manual', '1')" data-manual="1">
-        </div>
-      </div>
-      <div class="jogo-bloco" style="background: var(--bg-admin); border-color: var(--border-dark); padding: 10px; margin-bottom: 10px;">
-        <h3 style="color:#38bdf8; font-size:0.85rem; margin-bottom:5px;">Jogo 2</h3>
-        <div class="inputs-grid">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '2')" onblur="completaZero(this, 'manual', '2')" data-manual="2">
-        </div>
-      </div>
-      <div class="jogo-bloco" style="background: var(--bg-admin); border-color: var(--border-dark); padding: 10px; margin-bottom: 10px;">
-        <h3 style="color:#38bdf8; font-size:0.85rem; margin-bottom:5px;">Jogo 3</h3>
-        <div class="inputs-grid">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-          <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '3')" onblur="completaZero(this, 'manual', '3')" data-manual="3">
-        </div>
-      </div>
+      <p style="font-size:0.8rem; color:#94a3b8; margin: 10px 0 5px;">Jogos (opcional, quantos quiser):</p>
+      <div id="manualJogos"></div>
+      <div class="row" style="margin-bottom:10px;"><button type="button" class="sec sm" style="padding:8px;" onclick="APP.admin.manualMais()">+ Jogo</button><button type="button" class="sec sm" style="padding:8px;" onclick="APP.admin.manualMenos()">− Jogo</button></div>
       <button onclick="APP.admin.addParticipante()">Adicionar Participante</button>
     </div>
     <div class="card">
       <h2>👥 Lista de Pessoas</h2>
+      <div class="row"><input id="busca" placeholder="🔍 Buscar nome..." oninput="APP.admin.filtroMudou()"><select id="filtro" onchange="APP.admin.filtroMudou()"><option value="todos">Todos</option><option value="devendo">Devendo</option><option value="quitados">Quitados</option><option value="duplicados">Duplicados</option><option value="semjogos">Sem jogos</option></select></div>
+      <div id="contagemPart" class="msg" style="margin-bottom:8px;"></div>
       <div id="listaPart"></div>
     </div>
   </div>
@@ -265,15 +211,9 @@
   <div class="tab" id="tab-conf">
     <div class="card">
       <h2>🏆 Conferir sorteio</h2>
-      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Digite as 6 dezenas sorteadas:</p>
-      <div class="inputs-grid-admin" id="grid-sorteio">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-        <input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">
-      </div>
+      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Digite as <span id="nDez">6</span> dezenas sorteadas:</p>
+      <div class="inputs-grid-admin" id="grid-sorteio"></div>
+
       
       <div class="row">
         <button onclick="APP.admin.conferir()" style="background:var(--accent); color:#000; flex:2;">Conferir Jogos</button>
@@ -295,6 +235,27 @@
   </div>
 
   <div class="tab" id="tab-fin">
+    <div class="card" style="border-color:#38bdf8;">
+      <h2>⚙️ Configurações do bolão</h2>
+      <div class="cfg-grid">
+        <div><label>Nome</label><input id="cNome" maxlength="60"></div>
+        <div><label>Subtítulo (grupo)</label><input id="cSub" maxlength="60"></div>
+        <div><label>Valor da cota (R$)</label><input id="cCota" inputmode="decimal"></div>
+        <div><label>Jogos por pessoa (formulário)</label><input id="cJogos" inputmode="numeric"></div>
+        <div><label>Dezenas por jogo</label><input id="cDezenas" inputmode="numeric"></div>
+        <div><label>Maior número do volante</label><input id="cMax" inputmode="numeric"></div>
+      </div>
+      <label style="font-size:.75rem;color:#94a3b8;">Texto do valor (opcional)</label><input id="cDesc" maxlength="120" placeholder="Ex: (3 jogos de R$ 6,00 + R$ 2,00 de taxa)">
+      <label style="font-size:.75rem;color:#94a3b8;">Link do grupo de WhatsApp (https://...)</label><input id="cGrupo" maxlength="200">
+      <div class="cfg-grid">
+        <div><label>Chave Pix (opcional)</label><input id="cPixChave" maxlength="80"></div>
+        <div><label>Nome no Pix</label><input id="cPixNome" maxlength="25"></div>
+      </div>
+      <label style="font-size:.75rem;color:#94a3b8;">Cidade no Pix</label><input id="cPixCidade" maxlength="15">
+      <div class="row"><button onclick="APP.admin.salvarConfig()">💾 Salvar</button><button class="sec" onclick="APP.admin.copiarLink()">🔗 Copiar link público</button></div>
+      <p style="font-size:.72rem;color:#94a3b8;">Sem chave Pix, o bolão principal mantém o código antigo; os demais pedem para combinar o pagamento.</p>
+    </div>
+
     <div class="card">
       <h2>💵 Custo dos Jogos</h2>
       <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Informe quanto você gastou na lotérica.</p>
@@ -347,10 +308,10 @@
   </div>
 
   <div class="tabbar">
-    <button class="active" onclick="APP.admin.mudarTab('painel', this)">📊<br>Painel</button>
-    <button onclick="APP.admin.mudarTab('part', this)">👥<br>Pessoas</button>
-    <button onclick="APP.admin.mudarTab('conf', this)">🏆<br>Conferir</button>
-    <button onclick="APP.admin.mudarTab('fin', this)">💵<br>Caixa</button>
+    <button class="active" data-tab="painel" onclick="APP.admin.mudarTab('painel', this)">📊<br>Painel</button>
+    <button data-tab="part" onclick="APP.admin.mudarTab('part', this)">👥<br>Pessoas</button>
+    <button data-tab="conf" onclick="APP.admin.mudarTab('conf', this)">🏆<br>Conferir</button>
+    <button data-tab="fin" onclick="APP.admin.mudarTab('fin', this)">💵<br>Caixa</button>
   </div>
 </div>
 
@@ -371,8 +332,11 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.0.0"
+    versao: "1.1.0"
   };
+
+  // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
+  const ADMIN_UID = "rGJbVzuhLnYfuEgdToE1UYOFHpo1";
 
   let estado = { participantes: {}, caixa: {}, custoJogos: 0 };
   let isAdmin = false;
@@ -392,45 +356,123 @@
     console.error("Erro ao configurar persistência de sessão:", error);
   });
 
-  const dbRef = ref(db, 'bolao'); 
-  const dbAdminRef = ref(db, 'bolaoAdmin');
+  const PADRAO = { nome: 'Bolão da Virada', sub: "Família Torquato's", valorCota: 20, jogos: 3, dezenas: 6, max: 60,
+    descricao: '(3 jogos de R$ 6,00 + R$ 2,00 de taxa de administração)', grupo: '', pixChave: '', pixNome: '', pixCidade: '' };
+  const GRUPO_ANTIGO = 'https://chat.whatsapp.com/GGkJKg4cr9w37ltOiF7UbK';
+  const padraoDe = (id) => ({ ...PADRAO, ...(id === 'principal' ? { grupo: GRUPO_ANTIGO } : { descricao: '', sub: '' }) });
+  let BID = new URLSearchParams(location.search).get('b') || 'principal';
+  if (!/^[\w-]{1,40}$/.test(BID)) BID = 'principal';
+  let CFG = padraoDe(BID);
+  let BOLOES = {};
+  // O bolão principal continua em "bolao" (nada precisa ser migrado); os novos ficam em "boloes/<id>"
+  const baseDe = (id) => id === 'principal' ? 'bolao' : `boloes/${id}`;
+  const caminho = (p) => baseDe(BID) + (p ? '/' + p : '');
+  const regPath = () => BID === 'principal' ? 'bolaoAdmin/registro' : `bolaoAdmin/registros/${BID}`;
+  const segPath = () => BID === 'principal' ? 'bolaoAdmin' : `bolaoAdmin/seguro/${BID}`;
+  let pararDados = null, pararConfig = null, pararBoloes = null;
 
-  let pararDados = null;
+  const objetoPlano = (v) => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  const normalizarConfig = (cfg, id) => {
+    const base = padraoDe(id);
+    const src = objetoPlano(cfg);
+    const numero = (v, def, min, max) => { const n = Number(v); return Number.isFinite(n) && n >= min && n <= max ? n : def; };
+    const inteiro = (v, def, min, max) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : def; };
+    const texto = (v, def, max) => typeof v === 'string' ? v.slice(0, max) : def;
+    const dezenas = inteiro(src.dezenas, base.dezenas, 1, 30);
+    const max = inteiro(src.max, base.max, dezenas, 99);
+    const grupo = typeof src.grupo === 'string' && /^https:\/\//.test(src.grupo) ? src.grupo.slice(0, 200) : base.grupo;
+    const pixChave = texto(src.pixChave, base.pixChave, 80);
+    const pixNome = texto(src.pixNome, base.pixNome, 25);
+    const pixCidade = texto(src.pixCidade, base.pixCidade, 15);
+    const pixOk = !(pixChave || pixNome || pixCidade) || (pixChave && pixNome && pixCidade);
+    return { ...base, ...src,
+      nome: texto(src.nome, base.nome, 60) || base.nome,
+      sub: texto(src.sub, base.sub, 60),
+      valorCota: numero(src.valorCota, base.valorCota, 0.01, 1e9),
+      jogos: inteiro(src.jogos, base.jogos, 1, 20),
+      dezenas, max,
+      descricao: texto(src.descricao, base.descricao, 120),
+      grupo,
+      pixChave: pixOk ? pixChave : '',
+      pixNome: pixOk ? pixNome : '',
+      pixCidade: pixOk ? pixCidade : ''
+    };
+  };
+  const LIM = {};
+  const ABERTOS = new Set();
 
-  function aplicarDados(data) {
-    data = data || {};
-    estado.participantes = (data.participantes && typeof data.participantes === 'object') ? data.participantes : {};
-    estado.caixa = (data.caixa && typeof data.caixa === 'object') ? data.caixa : {};
-    estado.custoJogos = Number(data.custoJogos) || 0;
-  }
+  const normNome = (n) => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const numCanonico = (s) => {
+    const t = String(s).trim();
+    if (!/^\d+$/.test(t)) return null;
+    const n = Number(t);
+    return Number.isInteger(n) ? n : null;
+  };
+  const canonicalJogo = (j) => {
+    if (!j || typeof j !== 'string') return null;
+    const partes = j.split(' - ');
+    if (partes.length !== CFG.dezenas) return null;
+    const nums = partes.map(numCanonico);
+    if (nums.some(n => n === null || n < 1 || n > CFG.max)) return null;
+    if (new Set(nums).size !== nums.length) return null;
+    return nums.map(n => String(n).padStart(2, '0'));
+  };
+  const jogoValido = (j) => !!canonicalJogo(j);
+  const chaveJogo = (j) => {
+    const c = canonicalJogo(j);
+    return c ? c.map(Number).sort((a, b) => a - b).join('-') : String(j);
+  };
+  const chaveJogos = (p) => (Array.isArray(p.jogos) ? p.jogos : []).filter(jogoValido).map(chaveJogo).sort().join('|');
 
-  async function carregarDadosIniciais() {
-    try {
-      const snapshot = await get(dbRef);
-      aplicarDados(snapshot.val());
-    } catch (error) {
-      console.error("Erro ao carregar os dados iniciais do bolão:", error);
+  function montarPix({ chave, nome, cidade, valor }) {
+    const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+    const limpar = (t, max) => String(t).normalize('NFD').replace(/[^A-Za-z0-9 ]/g, '').trim().slice(0, max);
+    const base = campo('00', '01') +
+      campo('26', campo('00', 'br.gov.bcb.pix') + campo('01', chave.trim())) +
+      campo('52', '0000') + campo('53', '986') + campo('54', Number(valor).toFixed(2)) + campo('58', 'BR') +
+      campo('59', limpar(nome, 25)) + campo('60', limpar(cidade, 15)) + campo('62', campo('05', '***')) + '6304';
+    let crc = 0xFFFF;
+    for (const c of base) {
+      crc ^= c.charCodeAt(0) << 8;
+      for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xFFFF;
     }
+    return base + crc.toString(16).toUpperCase().padStart(4, '0');
   }
 
-  function ouvirDados() {
-    if (pararDados) return;
-    pararDados = onValue(dbRef, (snapshot) => {
-      try {
-        aplicarDados(snapshot.val());
-        if (isAdmin) APP.admin.renderizar();
-      } catch (error) { console.error(error); }
-    }, (error) => {
-      console.error("Erro ao ler os dados do bolão:", error);
+  function ouvirConfig() {
+    if (typeof pararConfig === 'function') pararConfig();
+    pararConfig = onValue(ref(db, caminho('config')), (snap) => {
+      CFG = normalizarConfig(snap.val(), BID);
+      APP.aplicarConfig();
+    }, (erro) => {
+      console.error('config', erro);
+      CFG = normalizarConfig(null, BID);
+      APP.aplicarConfig();
     });
   }
 
-  function pararOuvirDados() {
-    if (pararDados) {
-      pararDados();
-      pararDados = null;
-    }
-    estado = { participantes: {}, caixa: {}, custoJogos: 0 };
+  function ouvirDados() {
+    if (typeof pararDados === 'function') pararDados();
+    estado = { participantes: {}, caixa: {}, custoJogos: 0, config: null };
+    pararDados = onValue(ref(db, caminho()), (snap) => {
+      try {
+        const data = objetoPlano(snap.val());
+        estado.participantes = objetoPlano(data.participantes);
+        estado.caixa = objetoPlano(data.caixa);
+        estado.custoJogos = Number(data.custoJogos) || 0;
+        estado.config = (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) ? data.config : null;
+        if (isAdmin) APP.admin.renderizar();
+      } catch (error) { console.error(error); }
+    }, (erro) => alert('Não consegui ler os dados do bolão: ' + erro.message));
+  }
+
+  function pararAdmin() {
+    if (typeof pararDados === 'function') pararDados();
+    if (typeof pararRegistro === 'function') pararRegistro();
+    if (typeof pararBoloes === 'function') pararBoloes();
+    pararDados = null; pararRegistro = null; pararBoloes = null;
+    registro = {}; registroCarregado = false;
+    clearTimeout(adminTimeoutId);
   }
 
   window.APP = {
@@ -449,13 +491,11 @@
         return isNaN(num) ? 0 : num;
       },
 
-      copiarPix: () => { navigator.clipboard.writeText(CONFIG.pixCopiaCola).then(() => alert("PIX copiado!")); },
-      
-      hashSenha: async (senha) => {
-        const msgBuffer = new TextEncoder().encode(senha);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+      pixCodigo: () => {
+        if (CFG.pixChave && CFG.pixNome && CFG.pixCidade) return montarPix({ chave: CFG.pixChave, nome: CFG.pixNome, cidade: CFG.pixCidade, valor: CFG.valorCota });
+        return BID === 'principal' && CFG.valorCota === 20 ? CONFIG.pixCopiaCola : '';
       },
+      copiarPix: () => { const c = APP.utils.pixCodigo(); if (c) navigator.clipboard.writeText(c).then(() => alert("PIX copiado!")).catch(() => alert("Selecione o código PIX e copie manualmente.")); },
       
       csvEscape: (str) => {
         if (str === null || str === undefined) return '""';
@@ -466,83 +506,74 @@
         return '"' + s.replace(/"/g, '""') + '"';
       },
       
-      validarJogoCompleto: (jogoStr) => {
-        if (!jogoStr || typeof jogoStr !== 'string') return false;
-        const numeros = jogoStr.split(' - ').map(n => parseInt(n.trim(), 10));
-        if (numeros.length !== 6) return false;
-        if (numeros.some(n => isNaN(n) || n < 1 || n > 60)) return false;
-        if (new Set(numeros).size !== 6) return false;
-        return true;
-      }
+      validarJogoCompleto: (jogoStr) => jogoValido(jogoStr)
     },
 
     publico: {
+      chaveProg: () => 'bolao_progresso_' + BID,
+
+      montar: function() {
+        const D = CFG.dezenas, cols = Math.min(D, 6);
+        let jogos = '', rev = '';
+        for (let i = 1; i <= CFG.jogos; i++) {
+          const campos = Array.from({ length: D }, () => `<input type="tel" inputmode="numeric" maxlength="2" class="num-input" oninput="validaNumero(this, 'jogo', '${i}')" onblur="completaZero(this, 'jogo', '${i}')" data-jogo="${i}">`).join('');
+          jogos += `<div class="jogo-bloco"><h3>Jogo ${i}</h3><div class="inputs-grid" id="grid-j${i}" style="grid-template-columns:repeat(${cols},1fr)">${campos}</div><button class="btn-surpresinha" onclick="APP.publico.gerarAleatorio('${i}')">✨ Completar Jogo ${i}</button></div>`;
+          rev += `<div class="revisao-item" id="rev-${i}"><div><span style="font-size: 0.8rem; color: #475569; display: block; margin-bottom: 5px;">Jogo ${i}</span><div class="bolinhas-revisao" id="bolinhas-${i}"></div></div><button class="btn-editar" onclick="APP.publico.editarJogo(${i})">✏️ Editar</button></div>`;
+        }
+        document.getElementById('pubJogos').innerHTML = jogos;
+        document.getElementById('pubRevisao').innerHTML = rev;
+        document.getElementById('pubJogosTitulo').textContent = CFG.jogos === 1 ? 'Seu Jogo:' : `Seus ${CFG.jogos} Jogos:`;
+        document.querySelectorAll('.num-input').forEach(inp => {
+          inp.addEventListener('input', () => APP.publico.salvarProgresso());
+          inp.addEventListener('blur', () => APP.publico.salvarProgresso());
+        });
+      },
+
       salvarProgresso: function() {
         try {
-          const progresso = {
-            nome: document.getElementById('pubNome').value.trim(),
-            jogos: [],
-            estagio: 'areaInicial',
-            concluido: false
-          };
-          
+          const progresso = { nome: document.getElementById('pubNome').value.trim(), jogos: [], estagio: 'areaInicial', concluido: false };
           if (document.getElementById('areaJogos').style.display === 'block') progresso.estagio = 'areaJogos';
           if (document.getElementById('areaRevisao').style.display === 'block') progresso.estagio = 'areaRevisao';
           if (document.getElementById('pixArea').style.display === 'block') { progresso.estagio = 'pixArea'; progresso.concluido = true; }
 
           if (progresso.estagio === 'areaJogos') {
-            for(let i=1; i<=3; i++) {
-              const inputs = document.querySelectorAll(`.num-input[data-jogo="${i}"]`);
-              let nums = [];
-              inputs.forEach(inp => nums.push(inp.value));
-              progresso.jogos.push(nums);
+            for (let i = 1; i <= CFG.jogos; i++) {
+              progresso.jogos.push(Array.from(document.querySelectorAll(`.num-input[data-jogo="${i}"]`), inp => inp.value));
             }
           } else if (progresso.estagio === 'areaRevisao' || progresso.estagio === 'pixArea') {
-            if (jogosTemporarios[1]) {
-              progresso.jogos = [jogosTemporarios[1], jogosTemporarios[2], jogosTemporarios[3]];
-            }
+            if (jogosTemporarios[1]) progresso.jogos = Array.from({ length: CFG.jogos }, (_, k) => jogosTemporarios[k + 1]);
           }
-          
-          sessionStorage.setItem('bolao_progresso', JSON.stringify(progresso));
-        } catch(e) { console.error("Erro ao salvar progresso local", e); }
+          sessionStorage.setItem(this.chaveProg(), JSON.stringify(progresso));
+        } catch (e) { console.error("Erro ao salvar progresso local", e); }
       },
 
       restaurarProgresso: function() {
         try {
-          const salvo = sessionStorage.getItem('bolao_progresso');
+          const salvo = sessionStorage.getItem(this.chaveProg());
           if (!salvo) return;
           const p = JSON.parse(salvo);
-          
           if (p.nome) document.getElementById('pubNome').value = p.nome;
 
-          if (p.jogos && p.jogos.length === 3) {
-            for(let i=1; i<=3; i++) {
+          if (p.jogos && p.jogos.length === CFG.jogos) {
+            for (let i = 1; i <= CFG.jogos; i++) {
               const inputs = document.querySelectorAll(`.num-input[data-jogo="${i}"]`);
-              p.jogos[i-1].forEach((val, idx) => { if (inputs[idx]) inputs[idx].value = val; });
+              (p.jogos[i - 1] || []).forEach((val, idx) => { if (inputs[idx]) inputs[idx].value = val; });
             }
           }
-
-          if (p.estagio === 'areaJogos') {
-            document.getElementById('areaInicial').style.display = 'none';
-            document.getElementById('areaJogos').style.display = 'block';
-          } else if (p.estagio === 'areaRevisao') {
-            document.getElementById('areaInicial').style.display = 'none';
-            document.getElementById('areaJogos').style.display = 'block';
-            APP.publico.confirmarJogos(true);
-          } else if (p.estagio === 'pixArea' && p.concluido) {
-            document.getElementById('areaInicial').style.display = 'none';
-            document.getElementById('areaJogos').style.display = 'none';
-            document.getElementById('areaRevisao').style.display = 'none';
-            document.getElementById('pixArea').style.display = 'block';
+          const mostrar = (...ids) => ['areaInicial', 'areaJogos', 'areaRevisao', 'pixArea'].forEach(id => document.getElementById(id).style.display = ids.includes(id) ? 'block' : 'none');
+          if (p.estagio === 'areaJogos') mostrar('areaJogos');
+          else if (p.estagio === 'areaRevisao') { mostrar('areaJogos'); APP.publico.confirmarJogos(true); }
+          else if (p.estagio === 'pixArea' && p.concluido) {
+            mostrar('pixArea');
             document.getElementById('mensagemSucesso').style.display = 'block';
-            document.getElementById('mensagemSucesso').innerHTML = `✅ Jogos de <b>${APP.utils.esc(p.nome.split(' ')[0])}</b> registrados!`;
+            document.getElementById('mensagemSucesso').innerHTML = `✅ Jogos de <b>${APP.utils.esc(String(p.nome || '').split(' ')[0])}</b> registrados!`;
           }
-        } catch(e) { console.error(e); }
+        } catch (e) { console.error(e); }
       },
 
       abrirJogos: function() {
         const nome = document.getElementById('pubNome').value.trim();
-        if(!nome) return alert("Por favor, digite seu nome primeiro.");
+        if (!nome) return alert("Por favor, digite seu nome primeiro.");
         document.getElementById('areaInicial').style.display = 'none';
         document.getElementById('areaJogos').style.display = 'block';
         this.salvarProgresso();
@@ -550,61 +581,44 @@
 
       gerarAleatorio: function(numJogo) {
         const inputs = Array.from(document.querySelectorAll(`.num-input[data-jogo="${numJogo}"]`));
-        let numerosAtuais = [];
+        const atuais = [];
         inputs.forEach(inp => {
-          if(inp.value.length === 1) inp.value = '0' + inp.value;
-          if(inp.value && inp.value !== '00') numerosAtuais.push(parseInt(inp.value));
+          if (inp.value.length === 1) inp.value = '0' + inp.value;
+          if (inp.value && inp.value !== '00') atuais.push(parseInt(inp.value));
         });
-
-        let faltam = 6 - numerosAtuais.length;
-        if(faltam <= 0) return;
-
-        let novosNumeros = [];
-        while(novosNumeros.length < faltam) {
-          let num = Math.floor(Math.random() * 60) + 1;
-          if(!numerosAtuais.includes(num) && !novosNumeros.includes(num)) {
-            novosNumeros.push(num);
-          }
+        const faltam = CFG.dezenas - atuais.length;
+        if (faltam <= 0) return;
+        const novos = [];
+        while (novos.length < faltam) {
+          const num = Math.floor(Math.random() * CFG.max) + 1;
+          if (!atuais.includes(num) && !novos.includes(num)) novos.push(num);
         }
-
-        let todosNumeros = [...numerosAtuais, ...novosNumeros];
-        todosNumeros.sort(() => Math.random() - 0.5);
-
-        inputs.forEach((inp, index) => {
-          inp.value = String(todosNumeros[index]).padStart(2, '0');
-        });
-        
-        inputs[5].focus();
-        inputs[5].blur();
+        const todos = [...atuais, ...novos];
+        todos.sort(() => Math.random() - 0.5);
+        inputs.forEach((inp, index) => { inp.value = String(todos[index]).padStart(2, '0'); });
+        inputs[inputs.length - 1].focus();
+        inputs[inputs.length - 1].blur();
         this.salvarProgresso();
       },
 
       confirmarJogos: function(isRestore) {
         jogosTemporarios = {};
-        for(let i=1; i<=3; i++) {
+        for (let i = 1; i <= CFG.jogos; i++) {
           const inputs = document.querySelectorAll(`.num-input[data-jogo="${i}"]`);
-          let nums = [];
+          const nums = [];
           let temErro = false;
           inputs.forEach(inp => {
-            if(inp.value.length === 1) inp.value = '0' + inp.value;
-            if(!inp.value) temErro = true;
-            else nums.push(inp.value);
+            if (inp.value.length === 1) inp.value = '0' + inp.value;
+            if (!inp.value) temErro = true; else nums.push(inp.value);
           });
-          if (temErro || nums.length !== 6) {
-            if(!isRestore) alert(`Preencha todos os 6 números do Jogo ${i}.`);
-            return;
-          }
-          if (new Set(nums).size !== nums.length) {
-            if(!isRestore) alert(`O Jogo ${i} tem números repetidos.`);
-            return;
-          }
+          if (temErro || nums.length !== CFG.dezenas) { if (!isRestore) alert(`Preencha todos os ${CFG.dezenas} números do Jogo ${i}.`); return; }
+          if (new Set(nums).size !== nums.length) { if (!isRestore) alert(`O Jogo ${i} tem números repetidos.`); return; }
           jogosTemporarios[i] = nums;
         }
         document.getElementById('areaJogos').style.display = 'none';
         document.getElementById('areaRevisao').style.display = 'block';
-        for(let i=1; i<=3; i++) document.getElementById(`bolinhas-${i}`).innerHTML = jogosTemporarios[i].map(n => `<div class="bolinha">${APP.utils.esc(n)}</div>`).join('');
-        
-        if(!isRestore) this.salvarProgresso();
+        for (let i = 1; i <= CFG.jogos; i++) document.getElementById(`bolinhas-${i}`).innerHTML = jogosTemporarios[i].map(n => `<div class="bolinha">${APP.utils.esc(n)}</div>`).join('');
+        if (!isRestore) this.salvarProgresso();
       },
 
       editarJogo: function(numJogo) {
@@ -617,31 +631,41 @@
       gerarPix: async function() {
         const nome = document.getElementById('pubNome').value.trim();
         const primeiroNome = nome.split(' ')[0];
-        const jogosFinais = [ jogosTemporarios[1].join(' - '), jogosTemporarios[2].join(' - '), jogosTemporarios[3].join(' - ') ];
-
+        const jogosFinais = Array.from({ length: CFG.jogos }, (_, k) => (jogosTemporarios[k + 1] || []).join(' - '));
         for (const jogo of jogosFinais) {
-          if (!APP.utils.validarJogoCompleto(jogo)) {
-            return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
-          }
+          if (!APP.utils.validarJogoCompleto(jogo)) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
         }
-
         const btn = document.querySelector('#areaRevisao .btn-principal');
         const txtOriginal = btn.innerText;
         btn.innerText = "Salvando no servidor...";
         btn.disabled = true;
-
         try {
-          const novoPartRef = push(ref(db, 'bolao/participantes'));
+          const novoPartRef = push(ref(db, caminho('participantes')));
           await set(novoPartRef, { nome: nome, jogos: jogosFinais, pago: 0, status: 'pendente', data: new Date().toISOString() });
-
+          // Notificação via ntfy.sh (grátis, sem backend/Blaze)
+          // TODO: para produção manter t aleatório; por enquanto usamos fixo para teste.
+          const t = 'teste-bolao-atual';
+          await fetch('https://ntfy.sh/' + t, {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Title': 'Novo cadastro no bolão',
+                'Priority': '4',
+                'Tags': 'tada',
+                'Click': location.origin + '/admin' // abre o painel ao clicar
+              },
+              body: `${APP.utils.esc(primeiroNome)} — ${jogosFinais.length} jogo(s) novos`
+            });
+          } catch (e) {
+            // nunca falha o gerarPix por causa de notificação
+            console.error("ntfy error:", e);
+          }
           document.getElementById('areaRevisao').style.display = 'none';
           document.getElementById('pixArea').style.display = 'block';
           document.getElementById('mensagemSucesso').style.display = 'block';
           document.getElementById('mensagemSucesso').innerHTML = `✅ Jogos de <b>${APP.utils.esc(primeiroNome)}</b> registrados!`;
           document.getElementById('pixArea').scrollIntoView({ behavior: 'smooth' });
-          
           this.salvarProgresso();
-
         } catch (error) {
           console.error("ERRO FIREBASE:", error);
           alert("Erro de Conexão. Verifique sua internet.\n\nDetalhes: " + error.message);
@@ -670,25 +694,41 @@
         document.getElementById('publicArea').style.display = 'none';
         document.getElementById('publicFooter').style.display = 'none';
         document.getElementById('adminArea').style.display = 'block';
+        this.iniciarAdmin();
         this.restaurarProgressoAdmin();
-        this.ouvirRegistro();
         this.renderizar();
         this.iniciarTimerInatividade();
       },
 
-      login: async function() {
-        if (auth.currentUser) {
+      login: function() {
+        if (auth.currentUser && auth.currentUser.uid === ADMIN_UID) {
           this.abrirPainelAdmin();
           return;
         }
+        const form = document.getElementById('adminLogin');
+        form.style.display = 'block';
+        document.getElementById('adminSenha').value = '';
+        document.getElementById('adminEmail').focus();
+      },
 
-        const email = prompt("E-mail do Administrador:");
-        if (email === null) return;
-        const senha = prompt("Senha:");
-        if (senha === null) return;
-        
+      loginCancelar: function() {
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminSenha').value = '';
+      },
+
+      loginSubmit: async function(event) {
+        event.preventDefault();
+        const email = document.getElementById('adminEmail').value.trim();
+        const senha = document.getElementById('adminSenha').value;
         try {
-          await signInWithEmailAndPassword(auth, email, senha);
+          const cred = await signInWithEmailAndPassword(auth, email, senha);
+          document.getElementById('adminSenha').value = '';
+          if (!cred.user || cred.user.uid !== ADMIN_UID) {
+            await signOut(auth);
+            alert("Este usuário não é o administrador.");
+            return;
+          }
+          document.getElementById('adminLogin').style.display = 'none';
           // O onAuthStateChanged chamará abrirPainelAdmin automaticamente
         } catch (error) {
           alert("Erro de Autenticação: " + error.message);
@@ -696,7 +736,7 @@
       },
 
       migrarFinanceiro: async function() {
-        if (!auth.currentUser) {
+        if (!isAdmin || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
           return alert("Faça login como administrador primeiro.");
         }
 
@@ -714,7 +754,7 @@
             };
           });
 
-          await update(dbAdminRef, {
+          await update(ref(db, segPath()), {
             pagamentos: pagamentos,
             caixa: estado.caixa || {},
             custoJogos: Number(estado.custoJogos) || 0
@@ -729,12 +769,12 @@
         
       logout: async function() {
         clearTimeout(adminTimeoutId);
+        pararAdmin();
         try {
           await signOut(auth);
           isAdmin = false;
-          pararOuvirDados();
           sessionStorage.removeItem('bolao_admin_progresso');
-          sessionStorage.removeItem('bolao_progresso');
+          Object.keys(sessionStorage).filter(k => k.startsWith('bolao_progresso')).forEach(k => sessionStorage.removeItem(k));
           window.location.reload();
         } catch (error) {
           alert("Erro ao sair da área administrativa.");
@@ -756,21 +796,16 @@
           const p = { tab: 'painel' };
           const activeTab = document.querySelector('.tab.active');
           if (activeTab) p.tab = activeTab.id.replace('tab-', '');
-          
           p.pNome = document.getElementById('pNome').value;
           p.pStatus = document.getElementById('pStatus').value;
-          
-          p.manualNums = [];
-          document.querySelectorAll('.num-input-admin[data-manual]').forEach(inp => p.manualNums.push(inp.value));
-          
-          p.sorteioNums = [];
-          document.querySelectorAll('.num-input-admin[data-sorteio]').forEach(inp => p.sorteioNums.push(inp.value));
-          
+          p.manualN = document.querySelectorAll('#manualJogos .jogo-bloco').length;
+          p.manualNums = Array.from(document.querySelectorAll('.num-input-admin[data-manual]'), inp => inp.value);
+          p.sorteioNums = Array.from(document.querySelectorAll('.num-input-admin[data-sorteio]'), inp => inp.value);
           p.premio = document.getElementById('premio').value;
           p.custo = document.getElementById('inputCusto').value;
-
+          p.bolao = BID;
           sessionStorage.setItem('bolao_admin_progresso', JSON.stringify(p));
-        } catch(e) { console.error("Erro ao salvar progresso do admin", e); }
+        } catch (e) { console.error("Erro ao salvar progresso do admin", e); }
       },
 
       restaurarProgressoAdmin: function() {
@@ -778,106 +813,144 @@
           const salvo = sessionStorage.getItem('bolao_admin_progresso');
           if (!salvo) return;
           const p = JSON.parse(salvo);
-
-          if (p.tab) {
-            const btn = document.querySelector(`.tabbar button[onclick*="'${p.tab}'"]`);
+          if (p.bolao !== BID) return;
+          if (p.tab && ['painel','part','conf','fin'].includes(p.tab)) {
+            const btn = document.querySelector(`.tabbar button[data-tab="${p.tab}"]`);
             if (btn) btn.click();
           }
-
           if (p.pNome) document.getElementById('pNome').value = p.pNome;
           if (p.pStatus) document.getElementById('pStatus').value = p.pStatus;
-
-          if (p.manualNums && p.manualNums.length > 0) {
-            document.querySelectorAll('.num-input-admin[data-manual]').forEach((inp, idx) => { inp.value = p.manualNums[idx] || ''; });
+          if (p.manualN && p.manualNums) {
+            const D = CFG.dezenas;
+            this.montarManual(p.manualN, Array.from({ length: p.manualN }, (_, i) => p.manualNums.slice(i * D, i * D + D)));
           }
-
-          if (p.sorteioNums && p.sorteioNums.length > 0) {
+          if (p.sorteioNums && p.sorteioNums.length === CFG.dezenas) {
             document.querySelectorAll('.num-input-admin[data-sorteio]').forEach((inp, idx) => { inp.value = p.sorteioNums[idx] || ''; });
-            if(p.sorteioNums.every(n => n.length === 2)) this.conferir(); 
+            if (p.sorteioNums.every(n => n.length === 2)) this.conferir();
           }
-
-          if (p.premio) { 
-            document.getElementById('premio').value = p.premio; 
-            this.ratear(); 
-          }
-          
-          if (p.custo) {
-            document.getElementById('inputCusto').value = p.custo;
-          }
-
-        } catch(e) { console.error("Erro ao restaurar progresso admin", e); }
+          if (p.premio) { document.getElementById('premio').value = p.premio; this.ratear(); }
+          if (p.custo) document.getElementById('inputCusto').value = p.custo;
+        } catch (e) { console.error("Erro ao restaurar progresso admin", e); }
       },
 
-      // Jogos com as mesmas dezenas (em qualquer ordem)
-      coincidentes: function(jogo, pidIgnorar, indiceIgnorar) {
-        if (!APP.utils.validarJogoCompleto(jogo)) return [];
-        const chave = j => j.split(' - ').map(Number).sort((a, b) => a - b).join('-');
-        const alvo = chave(jogo), achados = [];
+      indiceJogos: function() {
+        const idx = new Map();
         Object.entries(estado.participantes).forEach(([pid, p]) => (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
-          if (pid === pidIgnorar && i === indiceIgnorar) return;
-          if (!APP.utils.validarJogoCompleto(j) || chave(j) !== alvo) return;
-          const r = registro[pid]?.[i];
-          const status = r?.status === 'registrado' ? ' (registrado)' : r?.status === 'carrinho' ? ' (no carrinho)' : '';
-          achados.push(`${p.nome} J${i + 1}${status}`);
+          if (!jogoValido(j)) return;
+          const k = chaveJogo(j);
+          if (!idx.has(k)) idx.set(k, []);
+          idx.get(k).push({ pid, i, nome: p.nome });
         }));
-        return achados;
+        return idx;
+      },
+
+      coincidentes: function(jogo, pidIgnorar, indiceIgnorar, idx) {
+        if (!jogoValido(jogo)) return [];
+        idx = idx || this.indiceJogos();
+        return (idx.get(chaveJogo(jogo)) || [])
+          .filter(o => !(o.pid === pidIgnorar && o.i === indiceIgnorar))
+          .map(o => {
+            const r = registro[o.pid]?.[o.i];
+            const status = r?.status === 'registrado' ? ' (registrado)' : r?.status === 'carrinho' ? ' (no carrinho)' : '';
+            return `${o.nome} J${o.i + 1}${status}`;
+          });
+      },
+
+      duplicados: function() {
+        const porNome = new Map(), res = {};
+        Object.entries(estado.participantes).forEach(([id, p]) => {
+          const k = normNome(p.nome);
+          if (!porNome.has(k)) porNome.set(k, []);
+          porNome.get(k).push(id);
+        });
+        porNome.forEach(ids => {
+          if (ids.length < 2) return;
+          ids.forEach(id => {
+            const k = chaveJogos(estado.participantes[id]);
+            res[id] = { nome: true, igual: !!k && ids.some(o => o !== id && chaveJogos(estado.participantes[o]) === k) };
+          });
+        });
+        return res;
+      },
+
+      montarManual: function(n, valores) {
+        const D = CFG.dezenas, cols = Math.min(D, 6);
+        let h = '';
+        for (let i = 1; i <= n; i++) {
+          const v = (valores && valores[i - 1]) || [];
+          const campos = Array.from({ length: D }, (_, k) => `<input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'manual', '${i}')" onblur="completaZero(this, 'manual', '${i}')" data-manual="${i}" value="${APP.utils.esc(v[k] || '')}">`).join('');
+          h += `<div class="jogo-bloco" style="background: var(--bg-admin); border-color: var(--border-dark); padding: 10px; margin-bottom: 10px;"><h3 style="color:#38bdf8; font-size:0.85rem; margin-bottom:5px;">Jogo ${i}</h3><div class="inputs-grid" style="grid-template-columns:repeat(${cols},1fr)">${campos}</div></div>`;
+        }
+        document.getElementById('manualJogos').innerHTML = h;
+      },
+      manualValores: function() {
+        const n = document.querySelectorAll('#manualJogos .jogo-bloco').length;
+        return Array.from({ length: n }, (_, i) => Array.from(document.querySelectorAll(`.num-input-admin[data-manual="${i + 1}"]`), x => x.value));
+      },
+      manualMais: function() { const v = this.manualValores(); if (v.length < 30) this.montarManual(v.length + 1, v); this.salvarProgressoAdmin(); },
+      manualMenos: function() {
+        const v = this.manualValores();
+        if (v.length > 1 && (!v[v.length - 1].some(x => x) || confirm('Remover o último jogo preenchido?'))) this.montarManual(v.length - 1, v);
+        this.salvarProgressoAdmin();
       },
 
       addParticipante: async function() {
         const nome = document.getElementById('pNome').value.trim();
         const status = document.getElementById('pStatus').value;
         if (!nome) return alert('Informe o nome.');
-        const pago = status === 'pago' ? CONFIG.valorCota : 0;
+        const pago = status === 'pago' ? CFG.valorCota : 0;
+        const blocos = this.manualValores();
         const jogos = [];
         let temJogo = false;
-        for(let i=1; i<=3; i++) {
-          const inputs = document.querySelectorAll(`.num-input-admin[data-manual="${i}"]`);
-          let nums = [];
-          inputs.forEach(inp => { if(inp.value.length === 1) inp.value = '0' + inp.value; if(inp.value) nums.push(inp.value); });
-          if (nums.length > 0) temJogo = true;
-          if (nums.length === 6) {
-            const jogoStr = nums.join(' - ');
-            if (!APP.utils.validarJogoCompleto(jogoStr)) return alert(`Jogo ${i} inválido.`);
-            jogos.push(jogoStr);
-          }
-          else if (nums.length > 0) return alert(`Preencha os 6 números do Jogo ${i}.`);
-          else jogos.push("-");
+        for (let i = 0; i < blocos.length; i++) {
+          const nums = blocos[i].map(v => v.length === 1 ? '0' + v : v).filter(Boolean);
+          if (nums.length === 0) { jogos.push('-'); continue; }
+          if (nums.length !== CFG.dezenas) return alert(`Preencha os ${CFG.dezenas} números do Jogo ${i + 1}.`);
+          const jogoStr = nums.join(' - ');
+          if (!APP.utils.validarJogoCompleto(jogoStr)) return alert(`Jogo ${i + 1} inválido.`);
+          jogos.push(jogoStr);
+          temJogo = true;
         }
-        let jogosFinais = temJogo ? jogos : ["Cadastro Manual", "-", "-"];
+        while (jogos.length && jogos[jogos.length - 1] === '-') jogos.pop();
+        const jogosFinais = temJogo ? jogos : ["Cadastro Manual"];
+
+        const novo = { jogos: jogosFinais };
+        const mesmoNome = Object.values(estado.participantes).filter(p => normNome(p.nome) === normNome(nome));
+        const identico = temJogo && mesmoNome.some(p => chaveJogos(p) === chaveJogos(novo));
+        if (identico && !confirm(`⛔ CADASTRO DUPLICADO\n\nJá existe "${nome}" com exatamente estes jogos.\n\nCadastrar mesmo assim?`)) return;
+        if (!identico && mesmoNome.length && !confirm(`⚠️ Já existe ${mesmoNome.length} cadastro(s) com o nome "${nome}".\n\nÉ outra pessoa? Cadastrar mesmo assim?`)) return;
+
+        const idx = this.indiceJogos();
         const avisos = [];
         jogosFinais.forEach((j, i) => {
-          const iguais = this.coincidentes(j);
-          if (jogosFinais.indexOf(j) < i && APP.utils.validarJogoCompleto(j)) iguais.push('outro jogo deste cadastro');
+          const iguais = this.coincidentes(j, null, null, idx);
+          if (jogosFinais.indexOf(j) < i && jogoValido(j)) iguais.push('outro jogo deste cadastro');
           if (iguais.length) avisos.push(`J${i + 1} (${j}) igual a: ${iguais.join(', ')}`);
         });
         if (avisos.length && !confirm(`⚠️ JOGO COINCIDENTE\n\n${avisos.join('\n')}\n\nCadastrar mesmo assim?`)) return;
 
         try {
-          const novoPartRef = push(ref(db, 'bolao/participantes'));
+          const novoPartRef = push(ref(db, caminho('participantes')));
           const updates = {};
-          
           updates[`participantes/${novoPartRef.key}`] = { nome: nome, jogos: jogosFinais, pago, status, data: new Date().toISOString() };
-          
           if (pago > 0) {
-            const novoCaixaRef = push(ref(db, 'bolao/caixa'));
+            const novoCaixaRef = push(ref(db, caminho('caixa')));
             updates[`caixa/${novoCaixaRef.key}`] = { tipo: 'entrada', desc: `Pagamento - ${nome}`, valor: pago, data: new Date().toISOString() };
           }
-
-          await update(ref(db, 'bolao'), updates);
-
+          await update(ref(db, caminho()), updates);
           document.getElementById('pNome').value = '';
           document.getElementById('pStatus').value = 'pendente';
-          document.querySelectorAll('.num-input-admin[data-manual]').forEach(inp => inp.value = '');
+          this.montarManual(CFG.jogos);
           this.salvarProgressoAdmin();
           alert("Participante cadastrado!");
-        } catch(e) { alert("Erro ao salvar."); }
+        } catch (e) { alert("Erro ao salvar."); }
       },
-      
+
       quitar: async function(id) {
         const p = estado.participantes[id];
         const pagoAtual = Number(p?.pago) || 0;
-        if (!p || pagoAtual >= CONFIG.valorCota) return;
-        const falta = CONFIG.valorCota - pagoAtual;
+        if (!p || pagoAtual >= CFG.valorCota) return;
+        const falta = CFG.valorCota - pagoAtual;
         const avisos = [];
         (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
           const iguais = this.coincidentes(j, id, i);
@@ -886,13 +959,13 @@
         if (avisos.length && !confirm(`⚠️ JOGO COINCIDENTE de ${p.nome}\n\n${avisos.join('\n')}\n\nCombine a troca antes de comprar, se for o caso. Quitar mesmo assim?`)) return;
         
         const updates = {};
-        updates[`participantes/${id}/pago`] = CONFIG.valorCota;
+        updates[`participantes/${id}/pago`] = CFG.valorCota;
         updates[`participantes/${id}/status`] = 'pago';
-        const novoCaixaKey = push(ref(db, 'bolao/caixa')).key;
+        const novoCaixaKey = push(ref(db, caminho('caixa'))).key;
         updates[`caixa/${novoCaixaKey}`] = { tipo: 'entrada', desc: `Quitação - ${p.nome}`, valor: falta, data: new Date().toISOString() };
         
         try {
-          await update(ref(db, 'bolao'), updates);
+          await update(ref(db, caminho()), updates);
         } catch(e) { alert("Erro ao quitar."); }
       },
       
@@ -904,11 +977,11 @@
         const updates = {};
         updates[`participantes/${id}/pago`] = 0;
         updates[`participantes/${id}/status`] = 'pendente';
-        const novoCaixaKey = push(ref(db, 'bolao/caixa')).key;
+        const novoCaixaKey = push(ref(db, caminho('caixa'))).key;
         updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno - ${p.nome}`, valor: pagoAtual, data: new Date().toISOString() };
         
         try {
-          await update(ref(db, 'bolao'), updates);
+          await update(ref(db, caminho()), updates);
         } catch(e) { alert("Erro ao estornar."); }
       },
       
@@ -920,12 +993,12 @@
         const updates = {};
         updates[`participantes/${id}`] = null;
         if (pagoAtual > 0) {
-          const novoCaixaKey = push(ref(db, 'bolao/caixa')).key;
+          const novoCaixaKey = push(ref(db, caminho('caixa'))).key;
           updates[`caixa/${novoCaixaKey}`] = { tipo: 'saida', desc: `Estorno exclusão - ${p.nome}`, valor: pagoAtual, data: new Date().toISOString() };
         }
         
         try {
-          await update(ref(db, 'bolao'), updates);
+          await update(ref(db, caminho()), updates);
         } catch(e) { alert("Erro ao excluir."); }
       },
       
@@ -935,7 +1008,7 @@
         if (!isFinite(c) || c < 0) return alert("Por favor, informe um custo válido.");
         
         try { 
-          await update(ref(db, 'bolao'), { custoJogos: c }); 
+          await update(ref(db, caminho()), { custoJogos: c });
           this.salvarProgressoAdmin();
           alert("Custo salvo!"); 
         } catch(e) { alert("Erro ao salvar custo."); }
@@ -953,72 +1026,57 @@
       },
 
       conferir: function() {
-        let sort = [];
-        document.querySelectorAll(`.num-input-admin[data-sorteio="true"]`).forEach(inp => { if(inp.value.length === 1) inp.value = '0' + inp.value; if(inp.value) sort.push(inp.value); });
+        const sortRaw = [];
+        document.querySelectorAll(`.num-input-admin[data-sorteio="true"]`).forEach(inp => { if (inp.value.length === 1) inp.value = '0' + inp.value; if (inp.value) sortRaw.push(inp.value); });
         const out = document.getElementById('saidaConf');
         const info = document.getElementById('infoConferencia');
         const btnCopiar = document.getElementById('btnCopiarResultado');
-        
-        if (sort.length !== 6) {
-          out.innerHTML = '<div class="msg" style="color:var(--danger)">Preencha os 6 números.</div>';
+        const D = CFG.dezenas;
+        const sortNums = sortRaw.map(numCanonico);
+        if (sortRaw.length !== D || sortNums.some(n => n === null || n < 1 || n > CFG.max) || new Set(sortNums).size !== sortNums.length) {
+          out.innerHTML = `<div class="msg" style="color:var(--danger)">Preencha os ${D} números válidos, sem repetição, de 01 a ${CFG.max}.</div>`;
           info.innerHTML = '';
           btnCopiar.style.display = 'none';
           return;
         }
-
-        let sena = [], quina = [], quadra = [];
+        const sort = sortNums.map(n => String(n).padStart(2, '0'));
+        const niveis = [D, D - 1, D - 2].filter(n => n >= 1);
+        const nomeNivel = (n) => D === 6 ? ({ 6: 'Sena', 5: 'Quina', 4: 'Quadra' })[n] : `${n} acertos`;
+        const grupos = Object.fromEntries(niveis.map(n => [n, []]));
         let totalJogosConferidos = 0;
-        let totalParticipantes = Object.keys(estado.participantes).length;
-        
+        const totalParticipantes = Object.keys(estado.participantes).length;
         Object.values(estado.participantes).forEach(p => {
-          if (p.jogos && Array.isArray(p.jogos)) {
-            p.jogos.forEach((jStr, idx) => {
-              if (!jStr || jStr === '-' || jStr === 'Cadastro Manual' || !APP.utils.validarJogoCompleto(jStr)) return;
-              
-              totalJogosConferidos++;
-              const nums = jStr.split(' - ');
-              const hits = nums.filter(n => sort.includes(n));
-              if (hits.length === 6) sena.push({ nome: p.nome, jogo: idx+1, nums });
-              else if (hits.length === 5) quina.push({ nome: p.nome, jogo: idx+1, nums });
-              else if (hits.length === 4) quadra.push({ nome: p.nome, jogo: idx+1, nums });
-            });
-          }
+          (Array.isArray(p.jogos) ? p.jogos : []).forEach((jStr, idx) => {
+            const nums = canonicalJogo(jStr);
+            if (!nums) return;
+            totalJogosConferidos++;
+            const hits = nums.filter(n => sort.includes(n)).length;
+            if (grupos[hits]) grupos[hits].push({ nome: p.nome, jogo: idx + 1, nums });
+          });
         });
-
         info.innerHTML = `✅ ${totalJogosConferidos} jogos válidos conferidos de ${totalParticipantes} participantes.`;
-
         let html = '';
         let textoWpp = `🍀 *RESULTADO DO BOLÃO* 🍀\n\nSorteio: *${sort.join(' - ')}*\n\n`;
-
-        const renderLista = (titulo, lista, cor) => {
-          if (lista.length === 0) return '';
-          
+        const cores = ['var(--accent)', '#38bdf8', '#a78bfa'];
+        niveis.forEach((n, k) => {
+          const lista = grupos[n], titulo = nomeNivel(n), cor = cores[k];
+          if (!lista.length) return;
           textoWpp += `*${titulo}* (${lista.length} ganhador${lista.length > 1 ? 'es' : ''}):\n`;
-          
-          let h = `<div style="margin-bottom:10px;"><strong style="color:${cor};">${titulo} (${lista.length})</strong></div>`;
+          html += `<div style="margin-bottom:10px;"><strong style="color:${cor};">${titulo} (${lista.length})</strong></div>`;
           lista.forEach(item => {
             textoWpp += `- ${item.nome} (Jogo ${item.jogo})\n`;
-            h += `<div class="item" style="border-color:${cor}; background:#2d2005;">
-              <div class="top"><strong>${APP.utils.esc(item.nome)} - J${item.jogo}</strong><span class="badge" style="background:${cor}; color:#000;">${titulo}</span></div>
-              <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:8px;">${item.nums.map(n => `<div class="bola-num ${sort.includes(n)?'hit':''}">${n}</div>`).join('')}</div>
-            </div>`;
+            html += `<div class="item" style="border-color:${cor}; background:#2d2005;"><div class="top"><strong>${APP.utils.esc(item.nome)} - J${item.jogo}</strong><span class="badge" style="background:${cor}; color:#000;">${titulo}</span></div><div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:8px;">${item.nums.map(n => `<div class="bola-num ${sort.includes(n) ? 'hit' : ''}">${APP.utils.esc(n)}</div>`).join('')}</div></div>`;
           });
           textoWpp += `\n`;
-          return h;
-        };
-
-        html += renderLista('Sena', sena, 'var(--accent)');
-        html += renderLista('Quina', quina, '#38bdf8');
-        html += renderLista('Quadra', quadra, '#a78bfa');
-
+        });
+        const nomes = niveis.map(nomeNivel).join(', ');
         if (!html) {
-          out.innerHTML = '<div class="msg">Ninguém acertou 4, 5 ou 6 números.</div>';
-          textoWpp += `Ninguém acertou 4, 5 ou 6 números desta vez. Mais sorte na próxima!`;
+          out.innerHTML = `<div class="msg">Ninguém acertou (${nomes}).</div>`;
+          textoWpp += `Ninguém acertou desta vez. Mais sorte na próxima!`;
         } else {
           out.innerHTML = html;
           textoWpp += `_Boa sorte a todos na próxima!_`;
         }
-        
         ultimoResultadoConferencia = textoWpp;
         btnCopiar.style.display = 'block';
         this.salvarProgressoAdmin();
@@ -1028,7 +1086,7 @@
         if (!ultimoResultadoConferencia) return;
         navigator.clipboard.writeText(ultimoResultadoConferencia).then(() => {
           alert("Resumo copiado! Agora é só colar no grupo do WhatsApp.");
-        });
+        }).catch(() => alert("Não consegui copiar automaticamente; selecione e copie manualmente."));
       },
 
       ratear: function() {
@@ -1051,54 +1109,58 @@
         participantes.forEach(p => { 
           html += `<div class="flexline"><span>${APP.utils.esc(p.nome)}</span><b class="pos">${APP.utils.brl(vCota)}</b></div>`; 
         });
-        out.innerHTML = html;
+        const cab = html.slice(0, html.indexOf('</div>') + 6);
+        out.innerHTML = cab + `<details><summary style="cursor:pointer;margin:6px 0;">Ver por pessoa (${participantes.length})</summary>${html.slice(cab.length)}</details>`;
         this.salvarProgressoAdmin();
       },
 
       exportarExcel: function() {
-        if (!Object.keys(estado.participantes).length) return alert("Nenhum participante.");
-        let csv = "Nome;Jogo 1;Jogo 2;Jogo 3;Status;Pago (R$);Data\n";
+        const ps = Object.values(objetoPlano(estado.participantes));
+        if (!ps.length) return alert("Nenhum participante.");
+        const n = Math.max(1, ...ps.map(p => (Array.isArray(p.jogos) ? p.jogos : []).length));
+        let csv = "Nome;" + Array.from({ length: n }, (_, i) => `Jogo ${i + 1}`).join(';') + ";Status;Pago (R$);Data\n";
         const escCsv = APP.utils.csvEscape;
-        Object.values(estado.participantes).forEach(p => {
+        ps.forEach(p => {
           const pago = Number(p.pago) || 0;
-          const jogos = Array.isArray(p.jogos) ? p.jogos : [];
-          const status = pago >= CONFIG.valorCota ? "PAGO" : "PENDENTE";
-          const j1 = jogos[0] || "", j2 = jogos[1] || "", j3 = jogos[2] || "";
+          const status = pago >= CFG.valorCota ? "PAGO" : "PENDENTE";
           let dataFormatada = "Sem data";
-          if (p.data) {
-            const d = new Date(p.data);
-            if (!isNaN(d)) dataFormatada = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR');
-          }
-          csv += `${escCsv(p.nome)};${escCsv(j1)};${escCsv(j2)};${escCsv(j3)};${escCsv(status)};${escCsv(pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
+          if (p.data) { const d = new Date(p.data); if (!isNaN(d.getTime())) dataFormatada = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR'); }
+          const jogosArr = Array.isArray(p.jogos) ? p.jogos : [];
+          const jogos = Array.from({ length: n }, (_, i) => escCsv(jogosArr[i] || ''));
+          csv += `${escCsv(p.nome)};${jogos.join(';')};${escCsv(status)};${escCsv(pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
         });
-        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "Relatorio_Bolao.csv"; link.click();
+        const blob = new Blob(["﻿" + csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url; link.download = "Relatorio_Bolao.csv"; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       },
-      
+
       ouvirRegistro: function() {
-        if (pararRegistro) return;
-        pararRegistro = onValue(ref(db, 'bolaoAdmin/registro'), (snapshot) => {
-          registro = snapshot.val() || {};
+        if (typeof pararRegistro === 'function') pararRegistro();
+        registro = {};
+        registroCarregado = false;
+        pararRegistro = onValue(ref(db, regPath()), (snapshot) => {
+          registro = objetoPlano(snapshot.val());
           registroCarregado = true;
           this.renderizar();
         }, (erro) => {
           pararRegistro = null;
           registroCarregado = false;
-          alert("Não consegui ler o status dos jogos (bolaoAdmin/registro): " + erro.message);
+          alert("Não consegui ler o status dos jogos (" + regPath() + "): " + erro.message);
         });
       },
 
       jogosPagos: function() {
         const lista = [];
         Object.entries(estado.participantes)
-          .filter(([, p]) => Number(p.pago) >= CONFIG.valorCota)
+          .filter(([, p]) => Number(p.pago) >= CFG.valorCota)
           .sort(([, a], [, b]) => String(a.data || '').localeCompare(String(b.data || '')))
           .forEach(([pid, p]) => {
             (Array.isArray(p.jogos) ? p.jogos : []).forEach((j, i) => {
               if (!j || j === '-' || j === 'Cadastro Manual') return;
-              const valido = APP.utils.validarJogoCompleto(j) && /^[\w-]+$/.test(pid);
-              const dezenas = valido ? j.split(' - ').map(n => parseInt(n, 10)).sort((a, b) => a - b)
-                .map(n => String(n).padStart(2, '0')).join(' ') : '';
+              const valido = jogoValido(j) && /^[\w-]+$/.test(pid);
+              const dezenas = valido ? canonicalJogo(j).slice().sort((a, b) => Number(a) - Number(b)).join(' ') : '';
               const r = registro[pid]?.[i];
               // Se as dezenas mudaram depois do envio, o status antigo não vale
               const atual = r && r.dezenas === dezenas ? r : null;
@@ -1129,9 +1191,11 @@
         const texto = lista.map(g => `${g.dezenas} #${g.id}`).join('\n') + '\n';
         const blob = new Blob([texto], { type: 'text/plain;charset=utf-8;' });
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(blob);
+        link.href = url;
         link.download = `autoloto_megasena_${new Date().toLocaleDateString('sv-SE')}.txt`;
         link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       },
 
       registrar: async function(id) {
@@ -1141,15 +1205,28 @@
         if (!numero) return;
         const updates = {};
         lista.forEach(g => updates[`${g.pid}/${g.i}`] = { status: 'registrado', dezenas: g.dezenas, comprovante: numero, em: new Date().toISOString() });
-        try { await update(ref(db, 'bolaoAdmin/registro'), updates); }
+        try { await update(ref(db, regPath()), updates); }
         catch (e) { alert("Erro ao gravar: " + e.message); }
       },
 
       voltarPendente: async function(id) {
         const g = this.jogosPagos().find(x => x.id === id);
         if (!g || !confirm(`Voltar o jogo ${g.dezenas} de ${g.nome} para PENDENTE? Ele será exportado de novo.`)) return;
-        try { await update(ref(db, 'bolaoAdmin/registro'), { [`${g.pid}/${g.i}`]: { status: 'pendente', dezenas: g.dezenas, em: new Date().toISOString() } }); }
+        try { await update(ref(db, regPath()), { [`${g.pid}/${g.i}`]: { status: 'pendente', dezenas: g.dezenas, em: new Date().toISOString() } }); }
         catch (e) { alert("Erro ao gravar: " + e.message); }
+      },
+
+      maisItens: function(k) { const base = { part: 20, dev: 10, hist: 15, regc: 10, regok: 10 }[k] || 10; LIM[k] = (LIM[k] || base) + 20; this.renderizar(); },
+      toggle: function(k, aberto) { if (aberto) ABERTOS.add(k); else ABERTOS.delete(k); },
+      filtroMudou: function() { LIM.part = 0; this.renderizar(); },
+      verDuplicados: function() {
+        document.getElementById('filtro').value = 'duplicados';
+        document.getElementById('busca').value = '';
+        LIM.part = 0;
+        this.mudarTab('part', document.querySelectorAll('.tabbar button')[1]);
+      },
+      botaoMais: function(k, total, mostrados) {
+        return total > mostrados ? `<button class="sec" style="margin-top:6px;" onclick="APP.admin.maisItens('${k}')">Mostrar mais (${total - mostrados} restantes)</button>` : '';
       },
 
       renderizarRegistro: function() {
@@ -1159,10 +1236,115 @@
         const todos = this.jogosPagos().filter(g => g.valido);
         const conta = st => todos.filter(g => g.status === st).length;
         resumo.textContent = `Pendentes: ${conta('pendente')} • No carrinho: ${conta('carrinho')} • Registrados: ${conta('registrado')}`;
-        caixa.innerHTML = todos.filter(g => g.status !== 'pendente').map(g => `<div class="item"><div class="top"><strong>${APP.utils.esc(g.nome)} - J${g.i + 1}</strong><span class="badge ${g.status === 'registrado' ? 'ok' : 'no'}">${g.status === 'registrado' ? 'Registrado' : 'No carrinho'}</span></div>
+        const item = g => `<div class="item"><div class="top"><strong>${APP.utils.esc(g.nome)} - J${g.i + 1}</strong><span class="badge ${g.status === 'registrado' ? 'ok' : 'no'}">${g.status === 'registrado' ? 'Registrado' : 'No carrinho'}</span></div>
           <div>${g.dezenas}${g.comprovante ? ' • Comprovante: ' + APP.utils.esc(g.comprovante) : ''}</div>
-          <div class="row" style="margin-top:6px">${g.status === 'carrinho' ? `<button class="sm" data-acao="registrar" data-id="${APP.utils.esc(g.id)}">🧾 Registrar</button>` : ''}<button class="sm sec" data-acao="voltarPendente" data-id="${APP.utils.esc(g.id)}">↩ Pendente</button></div></div>`).join('');
+          <div class="row" style="margin-top:6px">${g.status === 'carrinho' ? `<button class="sm" data-acao="registrar" data-id="${APP.utils.esc(g.id)}">🧾 Registrar</button>` : ''}<button class="sm sec" data-acao="voltarPendente" data-id="${APP.utils.esc(g.id)}">↩ Pendente</button></div></div>`;
+        const lista = (itens, k) => { const n = (LIM[k] || 10); return itens.slice(0, n).map(item).join('') + this.botaoMais(k, itens.length, n); };
+        const carrinho = todos.filter(g => g.status === 'carrinho'), ok = todos.filter(g => g.status === 'registrado');
+        caixa.innerHTML = lista(carrinho, 'regc') +
+          (ok.length ? `<details ${ABERTOS.has('regok') ? 'open' : ''} ontoggle="APP.admin.toggle('regok', this.open)"><summary style="cursor:pointer;margin:8px 0;">✅ Registrados (${ok.length})</summary>${lista(ok, 'regok')}</details>` : '');
         caixa.querySelectorAll('button[data-acao]').forEach(b => b.onclick = () => this[b.dataset.acao](b.dataset.id));
+      },
+
+      // ---- bolões e configurações ----
+      cfgChave: '', estruturaAdm: '', adminIniciado: false,
+
+      iniciarAdmin: function() {
+        this.configNaTela();
+        if (!this.adminIniciado) {
+          this.adminIniciado = true;
+          pararBoloes = onValue(ref(db, 'bolaoAdmin/boloes'), (snap) => { BOLOES = objetoPlano(snap.val()); this.montarSeletor(); }, () => {});
+        }
+        ouvirDados();
+        this.ouvirRegistro();
+      },
+
+      montarSeletor: function() {
+        const sel = document.getElementById('selBolao');
+        const ids = ['principal', ...Object.keys(BOLOES).filter(i => i !== 'principal')];
+        if (!ids.includes(BID)) ids.push(BID);
+        sel.innerHTML = ids.map(id => `<option value="${APP.utils.esc(id)}">${APP.utils.esc(id === BID ? CFG.nome : (BOLOES[id]?.nome || (id === 'principal' ? 'Bolão principal' : id)))}</option>`).join('');
+        sel.value = BID;
+      },
+
+      configNaTela: function() {
+        const $ = id => document.getElementById(id);
+        $('admSub').textContent = (CFG.sub ? CFG.sub + ' • ' : '') + CFG.nome;
+        $('optPago').textContent = `Pago (${APP.utils.brl(CFG.valorCota)} recebidos)`;
+        $('nDez').textContent = CFG.dezenas;
+        const chave = BID + JSON.stringify(CFG);
+        if (chave !== this.cfgChave) {
+          this.cfgChave = chave;
+          $('cNome').value = CFG.nome; $('cSub').value = CFG.sub || ''; $('cCota').value = String(CFG.valorCota).replace('.', ',');
+          $('cJogos').value = CFG.jogos; $('cDezenas').value = CFG.dezenas; $('cMax').value = CFG.max; $('cDesc').value = CFG.descricao || '';
+          $('cGrupo').value = CFG.grupo || ''; $('cPixChave').value = CFG.pixChave || ''; $('cPixNome').value = CFG.pixNome || ''; $('cPixCidade').value = CFG.pixCidade || '';
+        }
+        const est = BID + 'x' + CFG.dezenas;
+        if (est !== this.estruturaAdm) { this.estruturaAdm = est; this.montarGradesAdmin(); }
+        this.montarSeletor();
+        if (this.adminIniciado) this.renderizar();
+      },
+
+      montarGradesAdmin: function() {
+        const D = CFG.dezenas;
+        document.getElementById('grid-sorteio').innerHTML = Array.from({ length: D }, () => `<input type="tel" inputmode="numeric" maxlength="2" class="num-input-admin" oninput="validaNumero(this, 'sorteio', '0')" onblur="completaZero(this, 'sorteio', '0')" data-sorteio="true">`).join('');
+        this.montarManual(CFG.jogos);
+      },
+
+      trocarBolao: function(id) {
+        if (id === BID) return;
+        BID = id;
+        history.replaceState(null, '', BID === 'principal' ? location.pathname : `?b=${BID}`);
+        CFG = padraoDe(BID);
+        estado = { participantes: {}, caixa: {}, custoJogos: 0, config: null };
+        registro = {}; registroCarregado = false;
+        Object.keys(LIM).forEach(k => delete LIM[k]);
+        document.getElementById('saidaConf').innerHTML = '';
+        document.getElementById('saidaRateio').innerHTML = '';
+        document.getElementById('inputCusto').value = '';
+        ouvirConfig();
+        ouvirDados();
+        this.ouvirRegistro();
+        this.renderizar();
+      },
+
+      novoBolao: async function() {
+        const nome = (prompt('Nome do novo bolão:') || '').trim().slice(0, 60);
+        if (!nome) return;
+        try {
+          const id = push(ref(db, 'bolaoAdmin/boloes')).key;
+          await set(ref(db, `boloes/${id}/config`), { ...padraoDe(id), nome });
+          await set(ref(db, `bolaoAdmin/boloes/${id}`), { nome });
+          this.trocarBolao(id);
+          alert('Bolão criado. Ajuste as configurações na aba Caixa e copie o link público.');
+        } catch (e) { alert('Não consegui criar o bolão: ' + e.message + '\n\nConfira as regras do Firebase para "boloes".'); }
+      },
+
+      salvarConfig: async function() {
+        const v = id => document.getElementById(id).value.trim();
+        const cfg = { nome: v('cNome'), sub: v('cSub'), valorCota: APP.utils.parseMoedaBR(v('cCota')), jogos: parseInt(v('cJogos'), 10),
+          dezenas: parseInt(v('cDezenas'), 10), max: parseInt(v('cMax'), 10), descricao: v('cDesc'), grupo: v('cGrupo'),
+          pixChave: v('cPixChave'), pixNome: v('cPixNome'), pixCidade: v('cPixCidade') };
+        if (!cfg.nome) return alert('Informe o nome do bolão.');
+        if (!(cfg.valorCota > 0)) return alert('Valor da cota inválido.');
+        if (!(cfg.jogos >= 1 && cfg.jogos <= 20)) return alert('Jogos por pessoa: de 1 a 20.');
+        if (!(cfg.dezenas >= 1 && cfg.dezenas <= 30)) return alert('Dezenas por jogo: de 1 a 30.');
+        if (!(cfg.max >= cfg.dezenas && cfg.max <= 99)) return alert('O maior número deve ser de no mínimo as dezenas por jogo e no máximo 99.');
+        if (cfg.grupo && !/^https:\/\//.test(cfg.grupo)) return alert('O link do grupo deve começar com https://');
+        if ((cfg.pixChave || cfg.pixNome || cfg.pixCidade) && !(cfg.pixChave && cfg.pixNome && cfg.pixCidade)) return alert('Para o Pix, preencha chave, nome e cidade (ou deixe os três vazios).');
+        if ((cfg.dezenas !== CFG.dezenas || cfg.max !== CFG.max) && Object.keys(estado.participantes).length &&
+          !confirm('Já há participantes. Jogos cadastrados com outro número de dezenas ou faixa deixarão de ser válidos (continuam salvos, mas não entram em conferência, exportação nem relatório). Salvar mesmo assim?')) return;
+        try {
+          await set(ref(db, caminho('config')), cfg);
+          await set(ref(db, `bolaoAdmin/boloes/${BID}`), { nome: cfg.nome });
+          alert('Configurações salvas.');
+        } catch (e) { alert('Erro ao salvar: ' + e.message); }
+      },
+
+      copiarLink: function() {
+        const url = location.origin === 'null' || location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname;
+        const link = BID === 'principal' ? url : `${url}?b=${BID}`;
+        navigator.clipboard.writeText(link).then(() => alert('Link copiado:\n' + link), () => prompt('Copie o link:', link));
       },
 
       relatorioWhats: function() {
@@ -1174,13 +1356,14 @@
         const blocos = Object.entries(estado.participantes)
           .sort(([, a], [, b]) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR'))
           .map(([pid, p]) => {
-            const pago = Number(p.pago) >= CONFIG.valorCota;
+            const pago = Number(p.pago) >= CFG.valorCota;
             // Remove marcadores do WhatsApp e quebras de linha do nome
             const nome = String(p.nome || '').replace(/[*_~`\r\n]/g, ' ').trim();
             const linhas = (Array.isArray(p.jogos) ? p.jogos : []).map((j, i) => {
-              if (!APP.utils.validarJogoCompleto(j)) return null;
+              const nums = canonicalJogo(j);
+              if (!nums) return null;
               const g = pagos.find(x => x.pid === pid && x.i === i);
-              const dezenas = j.split(' - ').map(Number).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' ');
+              const dezenas = nums.slice().sort((a, b) => Number(a) - Number(b)).join(' ');
               if (!pago) return `J${i + 1}: ${dezenas}`;
               const st = g?.status || 'pendente';
               conta[st]++;
@@ -1192,7 +1375,7 @@
         if (!blocos.length) return alert("Nenhum participante.");
 
         const agora = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-        const texto = [`🍀 *BOLÃO DA VIRADA - Família Torquato's*`, `Atualizado em ${agora}`, '', blocos.join('\n\n'), '',
+        const texto = [`🍀 *${String(CFG.nome).replace(/[*_~`]/g, ' ').toUpperCase()}${CFG.sub ? ' - ' + String(CFG.sub).replace(/[*_~`]/g, ' ') : ''}*`, `Atualizado em ${agora}`, '', blocos.join('\n\n'), '',
           `*Resumo:* ${blocos.length} participante(s)`,
           `✅ ${conta.registrado} registrado(s) | 🛒 ${conta.carrinho} aguardando compra | ⏳ ${conta.pendente} a registrar`,
           ...(aguardando ? [`💰 ${aguardando} participante(s) aguardando pagamento da cota`] : []),
@@ -1207,29 +1390,43 @@
       },
 
       exportarBackup: async function() {
-        let config = null;
+        if (!registroCarregado) { alert("Aguarde: o status dos jogos ainda não carregou."); return false; }
         try {
-          const configSnap = await get(ref(db, 'bolao/config'));
-          config = configSnap.exists() ? configSnap.val() : null;
-        } catch (e) {
-          console.warn("Não foi possível incluir o config no backup:", e);
+          const [bSnap, rSnap] = await Promise.all([get(ref(db, caminho())), get(ref(db, regPath()))]);
+          const base = objetoPlano(bSnap.val());
+          const backup = {
+            participantes: objetoPlano(base.participantes || estado.participantes),
+            caixa: objetoPlano(base.caixa || estado.caixa),
+            custoJogos: Number(base.custoJogos ?? estado.custoJogos) || 0,
+            config: base.config ? normalizarConfig(base.config, BID) : (estado.config ? normalizarConfig(estado.config, BID) : null),
+            registro: objetoPlano(rSnap.val() || registro)
+          };
+          const jsonStr = JSON.stringify(backup, null, 2);
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = `backup_bolao_${new Date().toISOString().slice(0,10)}.json`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 0);
+          return true;
+        } catch (err) {
+          alert("Erro ao exportar backup: " + err.message);
+          return false;
         }
-        const backup = { participantes: estado.participantes, caixa: estado.caixa, custoJogos: estado.custoJogos, registro: registro };
-        if (config) backup.config = config;
-        const jsonStr = JSON.stringify(backup, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `backup_bolao_${new Date().toISOString().slice(0,10)}.json`;
-        link.click();
       },
       
       importarBackup: function(event) {
-        const file = event.target.files[0];
+        const input = event.target;
+        const file = input.files && input.files[0];
         if (!file) return;
+        if (!isAdmin) return alert("Faça login como administrador primeiro.");
+        if (!registroCarregado) return alert("Aguarde: o status dos jogos ainda não carregou.");
         
         const reader = new FileReader();
+        reader.onerror = function() { input.value = ''; alert("Erro ao ler o arquivo de backup."); };
         reader.onload = async function(e) {
+          input.value = '';
           let data;
           try {
             data = JSON.parse(e.target.result);
@@ -1237,13 +1434,15 @@
             return alert("Erro: O arquivo não é um JSON válido.");
           }
 
-          if (!data || typeof data !== 'object' || !data.participantes || !data.caixa) {
+          if (!data || typeof data !== 'object' || Array.isArray(data) ||
+              !data.participantes || typeof data.participantes !== 'object' || Array.isArray(data.participantes) ||
+              !data.caixa || typeof data.caixa !== 'object' || Array.isArray(data.caixa)) {
             return alert("Erro: Estrutura do backup inválida. Faltando dados de participantes ou caixa.");
           }
           
           const numPart = Object.keys(data.participantes).length;
           
-          await APP.admin.exportarBackup();
+          if (!(await APP.admin.exportarBackup())) return;
           
           const confirmacao = prompt(`⚠️ ATENÇÃO: Você está prestes a RESTAURAR um backup com ${numPart} participantes.\n\nUm backup do estado atual foi baixado automaticamente.\n\nDigite "CONFIRMAR" para prosseguir:`);
           
@@ -1253,18 +1452,17 @@
           }
 
           try {
-            const { registro: registroBackup, ...dadosBolao } = data;
-            // Backups antigos não têm config; preserva o config atual em vez de apagá-lo.
-            if (!dadosBolao.config) {
-              try {
-                const configSnap = await get(ref(db, 'bolao/config'));
-                if (configSnap.exists()) dadosBolao.config = configSnap.val();
-              } catch (e) {
-                console.warn("Não foi possível preservar o config:", e);
-              }
-            }
-            await set(ref(db, 'bolao'), dadosBolao);
-            if (registroBackup) await set(ref(db, 'bolaoAdmin/registro'), registroBackup);
+            const atual = await get(ref(db, caminho('config')));
+            const configAtual = atual.exists() ? atual.val() : padraoDe(BID);
+            const hasRegistro = Object.prototype.hasOwnProperty.call(data, 'registro');
+            const configFinal = (data.config && typeof data.config === 'object' && !Array.isArray(data.config))
+              ? normalizarConfig(data.config, BID)
+              : normalizarConfig(configAtual, BID);
+            const participantes = objetoPlano(data.participantes);
+            const caixa = objetoPlano(data.caixa);
+            const custoJogos = Number(data.custoJogos) || 0;
+            await set(ref(db, caminho()), { participantes, caixa, custoJogos, config: configFinal });
+            if (hasRegistro) await set(ref(db, regPath()), objetoPlano(data.registro));
             alert("Backup restaurado com sucesso!");
             window.location.reload();
           } catch(err) {
@@ -1275,68 +1473,112 @@
       },
 
       renderizar: function() {
-        if(!isAdmin) return;
+        if (!isAdmin) return;
         this.renderizarRegistro();
-        const parts = Object.entries(estado.participantes).map(([id, p]) => ({ id, ...p }));
+        const cota = CFG.valorCota, esc = APP.utils.esc, brl = APP.utils.brl;
+        const parts = Object.entries(estado.participantes).map(([id, p]) => ({ id, ...p, pago: Number(p.pago) || 0 }));
         const tot = parts.length;
-        const arr = parts.reduce((s,p) => s + (Number(p.pago) || 0), 0);
-        const dev = tot * CONFIG.valorCota;
-        const falta = dev - arr;
+        const arr = parts.reduce((s, p) => s + p.pago, 0);
+        const falta = tot * cota - arr;
         const custo = Number(estado.custoJogos) || 0;
         const saldo = arr - custo;
+        const porNome = (a, b) => String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
 
         document.getElementById('kPart').textContent = tot;
-        document.getElementById('kArrecad').textContent = APP.utils.brl(arr);
-        document.getElementById('kFalta').textContent = APP.utils.brl(falta > 0 ? falta : 0);
-        document.getElementById('kCusto').textContent = APP.utils.brl(custo);
-        
-        const elS = document.getElementById('kSaldo'); 
-        elS.textContent = APP.utils.brl(saldo); 
+        document.getElementById('kArrecad').textContent = brl(arr);
+        document.getElementById('kFalta').textContent = brl(falta > 0 ? falta : 0);
+        document.getElementById('kCusto').textContent = brl(custo);
+        const elS = document.getElementById('kSaldo');
+        elS.textContent = brl(saldo);
         elS.className = saldo < 0 ? 'neg' : 'pos';
-        
-        if(document.getElementById('inputCusto').value == '' && custo > 0) {
-          document.getElementById('inputCusto').value = custo.toFixed(2).replace('.', ',');
-        }
+        if (document.getElementById('inputCusto').value == '' && custo > 0) document.getElementById('inputCusto').value = custo.toFixed(2).replace('.', ',');
+        document.getElementById('alertaSaldo').innerHTML = saldo < 0 ? `<div class="msg" style="color:var(--danger);">⚠️ Gastou mais do que arrecadou.</div>` : (falta > 0 ? `<div class="msg">Faltam receber <b>${brl(falta)}</b>.</div>` : `<div class="msg pos">✅ Tudo pago!</div>`);
 
-        document.getElementById('alertaSaldo').innerHTML = saldo < 0 ? `<div class="msg" style="color:var(--danger);">⚠️ Gastou mais do que arrecadou.</div>` : (falta > 0 ? `<div class="msg">Faltam receber <b>${APP.utils.brl(falta)}</b>.</div>` : `<div class="msg pos">✅ Tudo pago!</div>`);
+        const dup = this.duplicados();
+        const nDup = Object.keys(dup).length, nIguais = Object.values(dup).filter(d => d.igual).length;
+        document.getElementById('alertaDup').innerHTML = nDup ? `<div class="msg" style="color:#fbbf24;">⚠️ ${nDup} cadastros com nome repetido${nIguais ? ` (${nIguais} com jogos idênticos)` : ''} <button class="sm" onclick="APP.admin.verDuplicados()">Ver</button></div>` : '';
 
-        document.getElementById('resumoPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : parts.map(p => {
-          const f = CONFIG.valorCota - (Number(p.pago) || 0);
-          return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Pago':'Devendo '+APP.utils.brl(f)}</span></div></div>`;
-        }).join('');
+        const devedores = parts.filter(p => cota - p.pago > 0).sort(porNome);
+        const nDev = LIM.dev || 10;
+        document.getElementById('resumoPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' :
+          (devedores.length ? devedores.slice(0, nDev).map(p => `<div class="item"><div class="top"><strong>${esc(p.nome)}</strong><span class="badge no">Devendo ${brl(cota - p.pago)}</span></div></div>`).join('') + this.botaoMais('dev', devedores.length, nDev) : '<div class="msg pos">✅ Todos quitaram.</div>') +
+          `<div class="msg">${tot - devedores.length} quitado(s) de ${tot}</div>`;
 
-        document.getElementById('listaPart').innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : parts.map(p => {
-          const f = CONFIG.valorCota - (Number(p.pago) || 0);
-          const jogos = Array.isArray(p.jogos) ? p.jogos : [];
-          const jHtml = (jogos.length && jogos[0] !== "Cadastro Manual")
-            ? jogos.map((j, i) => {
-                if (typeof j !== 'string' || !j || j === '-') return '';
-                const iguais = this.coincidentes(j, p.id, i);
-                return `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i+1}:</span>${j.split(' - ').map(n => `<div class="bola-num">${APP.utils.esc(n)}</div>`).join('')}${iguais.length ? `<div style="width:100%; color:#fbbf24; font-size:0.75rem;">⚠️ Coincidente com ${APP.utils.esc(iguais.join(', '))}</div>` : ''}</div>`;
-              }).join('')
-            : '<small style="color:#94a3b8;">Jogos no papel.</small>';
-          const idSeguro = APP.utils.esc(p.id);
-          const botoes = f > 0
-            ? `<button class="sm" data-acao="quitar" data-id="${idSeguro}">✔ Quitar</button>`
-            : `<button class="sm sec" data-acao="estornar" data-id="${idSeguro}">↩ Estornar</button>`;
-          return `<div class="item"><div class="top"><strong>${APP.utils.esc(p.nome)}</strong><span class="badge ${f<=0?'ok':'no'}">${f<=0?'Quitado':'Falta '+APP.utils.brl(f)}</span></div>${jHtml}<div class="row" style="margin-top:8px">${botoes}<button class="sm danger" data-acao="excluir" data-id="${idSeguro}">✕ Excluir</button></div></div>`;
-        }).join('');
+        const idx = this.indiceJogos();
+        const termo = normNome(document.getElementById('busca').value), filtro = document.getElementById('filtro').value;
+        const visiveis = parts.filter(p => {
+          if (termo && !normNome(p.nome).includes(termo)) return false;
+          if (filtro === 'devendo') return cota - p.pago > 0;
+          if (filtro === 'quitados') return cota - p.pago <= 0;
+          if (filtro === 'duplicados') return !!dup[p.id];
+          if (filtro === 'semjogos') return !(Array.isArray(p.jogos) && p.jogos.some(jogoValido));
+          return true;
+        }).sort(porNome);
+        const nPart = LIM.part || 20;
+        document.getElementById('contagemPart').textContent = tot ? `${visiveis.length} de ${tot} pessoa(s)` : '';
+        const listaEl = document.getElementById('listaPart');
+        listaEl.innerHTML = !tot ? '<div class="empty">Sem participantes.</div>' : !visiveis.length ? '<div class="empty">Nada encontrado.</div>' :
+          visiveis.slice(0, nPart).map(p => {
+            const f = cota - p.pago;
+            const jogos = Array.isArray(p.jogos) ? p.jogos : [];
+            const jHtml = jogos[0] === "Cadastro Manual" || !jogos.length ? '<small style="color:#94a3b8;">Jogos no papel.</small>' : jogos.map((j, i) => {
+              if (!j || j === '-') return `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8;">J${i + 1}: —</span></div>`;
+              const co = this.coincidentes(j, p.id, i, idx);
+              return `<div class="jogo-exibicao"><span style="font-size:0.75rem; color:#94a3b8; align-self:center; margin-right:5px;">J${i + 1}:</span>${(canonicalJogo(j) || String(j).split(' - ')).map(n => `<div class="bola-num">${esc(n)}</div>`).join('')}${co.length ? `<div style="width:100%; color:#fbbf24; font-size:0.75rem;">⚠️ Coincidente com ${esc(co.join(', '))}</div>` : ''}</div>`;
+            }).join('');
+            const d = dup[p.id];
+            const selos = (d ? (d.igual ? '<span class="badge warn">⛔ duplicado</span>' : '<span class="badge warn">⚠️ nome repetido</span>') : '') +
+              `<span class="badge ${f <= 0 ? 'ok' : 'no'}">${f <= 0 ? 'Quitado' : 'Falta ' + brl(f)}</span>`;
+            const idSeguro = esc(p.id);
+            const botoes = f > 0
+              ? `<button class="sm" data-acao="quitar" data-id="${idSeguro}">✔ Quitar</button>`
+              : `<button class="sm sec" data-acao="estornar" data-id="${idSeguro}">↩ Estornar</button>`;
+            return `<details class="item" data-pid="${idSeguro}" ${ABERTOS.has(p.id) ? 'open' : ''}><summary><strong>${esc(p.nome)}</strong><span>${selos}</span></summary>${jHtml}<div class="row" style="margin-top:8px">${botoes}<button class="sm danger" data-acao="excluir" data-id="${idSeguro}">✕ Excluir</button></div></details>`;
+          }).join('') + this.botaoMais('part', visiveis.length, nPart);
+        listaEl.querySelectorAll('button[data-acao]').forEach(btn => btn.addEventListener('click', () => this[btn.dataset.acao](btn.dataset.id)));
+        listaEl.querySelectorAll('details[data-pid]').forEach(det => det.addEventListener('toggle', () => this.toggle(det.dataset.pid, det.open)));
 
-        document.querySelectorAll('#listaPart button[data-acao]').forEach(btn => {
-          btn.addEventListener('click', () => this[btn.dataset.acao](btn.dataset.id));
-        });
-
-        const caixaArray = Object.values(estado.caixa || {});
-        document.getElementById('finHist').innerHTML = (!caixaArray.length) ? '<div class="empty">Sem movimentações.</div>' : caixaArray.sort((a,b) => new Date(b.data) - new Date(a.data)).map(c => `<div class="flexline"><span>${APP.utils.esc(c.desc)}<small style="color:#94a3b8;display:block">${new Date(c.data).toLocaleString('pt-BR')}</small></span><b class="${c.tipo==='entrada'?'pos':'neg'}">${c.tipo==='entrada'?'+':'-'} ${APP.utils.brl(c.valor)}</b></div>`).join('');
+        const caixaArray = Object.values(objetoPlano(estado.caixa)).sort((a, b) => new Date(b.data || 0) - new Date(a.data || 0));
+        const nHist = LIM.hist || 15;
+        document.getElementById('finHist').innerHTML = !caixaArray.length ? '<div class="empty">Sem movimentações.</div>' :
+          caixaArray.slice(0, nHist).map(c => `<div class="flexline"><span>${esc(c.desc)}<small style="color:#94a3b8;display:block">${new Date(c.data).toLocaleString('pt-BR')}</small></span><b class="${c.tipo === 'entrada' ? 'pos' : 'neg'}">${c.tipo === 'entrada' ? '+' : '-'} ${brl(c.valor)}</b></div>`).join('') + this.botaoMais('hist', caixaArray.length, nHist);
       }
     }
+  };
+
+  let estruturaPub = '';
+  APP.aplicarConfig = function() {
+    const $ = id => document.getElementById(id);
+    document.title = CFG.nome + (CFG.sub ? ' - ' + CFG.sub : '');
+    const va = $('versaoApp'); if (va) va.textContent = CONFIG.versao;
+    const vadm = $('versaoAdmin'); if (vadm) vadm.textContent = CONFIG.versao;
+    $('pubTitulo').textContent = '🍀 ' + CFG.nome;
+    $('pubSub').textContent = CFG.sub || '';
+    $('pubRegras').innerHTML = `<h3>📋 Regras e Valores</h3><p><strong>Valor Total: ${APP.utils.brl(CFG.valorCota)}</strong></p>` +
+      (CFG.descricao ? `<p style="font-size: 0.85rem; margin-top: -5px; margin-bottom: 10px;">${APP.utils.esc(CFG.descricao)}</p>` : '') +
+      `<ul><li>Cada jogo deve ter <strong>${CFG.dezenas} números</strong>.</li><li>Os números devem ser de <strong>01 a ${CFG.max}</strong> (Proibido o 00).</li><li><strong>Não repita</strong> o mesmo número no mesmo jogo.</li></ul>`;
+    const chave = BID + ':' + CFG.jogos + 'x' + CFG.dezenas;
+    if (chave !== estruturaPub) {
+      estruturaPub = chave;
+      APP.publico.montar();
+      APP.publico.restaurarProgresso();
+    }
+    const codigo = APP.utils.pixCodigo();
+    $('pixPagar').style.display = codigo ? 'block' : 'none';
+    $('pixSem').style.display = codigo ? 'none' : 'block';
+    $('pixImg').style.display = (BID === 'principal' && !CFG.pixChave) ? '' : 'none';
+    const grupo = /^https:\/\//.test(CFG.grupo || '') ? CFG.grupo : '';
+    $('linkGrupo').style.display = grupo ? 'flex' : 'none';
+    $('txtGrupo').style.display = grupo ? 'block' : 'none';
+    if (grupo) $('linkGrupo').href = grupo;
+    if (isAdmin) APP.admin.configNaTela();
   };
 
   window.validaNumero = function(input, tipo, grupo) {
     let val = input.value.replace(/\D/g, '');
     if (val.length > 2) val = val.slice(0, 2);
     input.value = val;
-    if (val.length > 0 && (parseInt(val) > 60 || val === '00')) {
+    if (val.length > 0 && (parseInt(val) > CFG.max || val === '00')) {
       input.classList.add('erro'); setTimeout(() => { input.value = ''; input.classList.remove('erro'); }, 600); return;
     }
     if (val.length === 2) {
@@ -1359,33 +1601,24 @@
   }
 
   document.getElementById('pubNome').addEventListener('input', () => APP.publico.salvarProgresso());
-  document.querySelectorAll('.num-input').forEach(inp => {
-    inp.addEventListener('input', () => APP.publico.salvarProgresso());
-    inp.addEventListener('blur', () => APP.publico.salvarProgresso());
-  });
 
   document.getElementById('pNome').addEventListener('input', () => APP.admin.salvarProgressoAdmin());
   document.getElementById('pStatus').addEventListener('change', () => APP.admin.salvarProgressoAdmin());
-  document.querySelectorAll('.num-input-admin').forEach(inp => {
-    inp.addEventListener('input', () => APP.admin.salvarProgressoAdmin());
-    inp.addEventListener('blur', () => APP.admin.salvarProgressoAdmin());
-  });
+  ['input', 'focusout'].forEach(ev => document.getElementById('adminArea').addEventListener(ev, (e) => {
+    if (e.target.matches && e.target.matches('.num-input-admin')) APP.admin.salvarProgressoAdmin();
+  }));
   document.getElementById('premio').addEventListener('input', () => APP.admin.salvarProgressoAdmin());
   document.getElementById('inputCusto').addEventListener('input', () => APP.admin.salvarProgressoAdmin());
 
-  APP.publico.restaurarProgresso();
-  document.getElementById('versaoApp').textContent = CONFIG.versao;
-  document.getElementById('versaoAdmin').textContent = CONFIG.versao;
+  ouvirConfig();
 
-  onAuthStateChanged(auth, async (user) => {
-    isAdmin = !!user;
+  onAuthStateChanged(auth, (user) => {
+    isAdmin = !!user && user.uid === ADMIN_UID;
     if (isAdmin) {
-      await carregarDadosIniciais();
-      if (!isAdmin || !auth.currentUser) return;
-      ouvirDados();
+      document.getElementById('adminLogin').style.display = 'none';
       APP.admin.abrirPainelAdmin();
     } else {
-      pararOuvirDados();
+      pararAdmin();
       document.getElementById('publicArea').style.display = 'block';
       document.getElementById('publicFooter').style.display = 'block';
       document.getElementById('adminArea').style.display = 'none';

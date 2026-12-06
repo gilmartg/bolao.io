@@ -2,6 +2,55 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.1.0] - Unreleased
+
+### Adicionado
+
+- Base `C:\chrome\autoloto-4.6\index.html` (autoloto-4.6) como nova versão candidata; produção `v1.0.0` permanece intacta na `dev-update`.
+- Multi-bolão `bolao` + `boloes/<id>`, `BID`, `CFG`, link `?b=<id>`, `novoBolao`, `trocarBolao`, `copiarLink`.
+- `bolao/config` e `boloes/<id>/config`; `padraoDe`, `normalizarConfig`.
+- Pix dinâmico `montarPix` CRC16 + `pixChave/pixNome/pixCidade`, `cPix...`, `pixCodigo`, `pixPagar/pixSem`.
+- Admin: `ADMIN_UID`, formulário `type=password`, `loginSubmit`, expiração por inatividade, `data-acao`, `data-pid`, `data-tab`, `data-id`, `renderizarRegistro`, `registroCarregado`, `alterado`, `migrarFinanceiro`, `bolaoAdmin/seguro`, `bolaoAdmin/registros`.
+- `CFG.jogos/dezenas/max/valorCota`, `salvarConfig`, `cNome/cSub/cCota/cJogos/cDezenas/cMax/cDesc/cGrupo`, `nDez`, `maxlength`.
+- Conferência/rateio mais robustos; `csvEscape` + injeção; `relatorioWhats`; `exportarExcel`; `exportarAutoLoto`; `registrar`; `voltarPendente`; `conta`; `alterados`; `repetidos`.
+- Filtros `todos/devendo/quitados/duplicados/semjogos`, `duplicados`, `normNome`, `chaveJogos`, `chaveJogo`, paginação `LIM`, `botaoMais`, `ABERTOS`, `maisItens`, `toggle`, `verDuplicados`, `contagemPart`.
+- Backup com `registro`, `config`, auto-backup, `CONFIRMAR`, `reader.onerror`, reset input.
+- `CONFIG.versao=1.1.0`, `versaoApp`, `versaoAdmin`.
+- Regras Firebase `boloes`, `boloes/$b`, `registros`, `seguro`, `numChildren`, etc. (**não publicadas automaticamente**).
+- `URL.revokeObjectURL`, `clipboard.catch`, `Invalid Date`.
+
+### Corrigido
+
+- `isAdmin` não é só `!!user`; exige `user.uid===ADMIN_UID`.
+- Removidos `senhaAdminHash` residual e `hashSenha` não usados.
+- `prompt("Senha:")` substituído por `<input type="password">`.
+- `onclick`/`ontoggle` inline com `p.id` substituídos por event delegation; `esc(g.id)`, `esc(g.id)`, `esc(n)`, `data-id`, `data-pid`, `data-tab`.
+- `jogoValido`/`validarJogoCompleto` estritos: só números, `1..max`, `CFG.dezenas`, sem repetição; `numCanonico`; `canonicalJogo`; `chaveJogo` canônico.
+- `conferir` valida sorteio completo, sem repetição, `1..max`, escapa `n`, canonicaliza `nums`; `nums` `esc`.
+- `pago` normalizado em `quitar/estornar/excluir`; `p.pago===0` removido; `pagoAtual`; `falta`.
+- `custoJogos` `Number`; `custo.toFixed` seguro; `renderizar` `Number(p.pago)||0`.
+- `participantes/caixa/registro` `objetoPlano`; `jogos` `Array.isArray`; `CFG` `normalizarConfig`.
+- `importarBackup` não apaga `config`; preserva `configAtual`; `hasOwnProperty('registro')`; valida `participantes/caixa`; `await` backup; `set` known keys; `registro`; `custoJogos`.
+- `exportarBackup` async + `get`, `registroCarregado`, `caminho/regPath`, `config`, `registro`, `revoke`.
+- `exportarExcel` `objetoPlano`, `Array.isArray`, `Invalid Date`, `revoke`; `exportarAutoLoto` `revoke`.
+- `renderizar` `canonicalJogo`, `esc`, event listeners; `renderizarRegistro` `esc`.
+- `relatorioWhats` `canonicalJogo`.
+- `nome` `maxlength=80` público e admin; `nome` `trim`.
+- `migrarFinanceiro` `isAdmin` + UID.
+- `ouvirConfig` `normalizarConfig`; `CFG` `https`; Pix; `nome`; `num`.
+- `trocarBolao` reset; `pararAdmin`; `pararDados/pararRegistro/pararBoloes/pararConfig`; `onAuthStateChanged` `isAdmin`.
+- `logout` `pararAdmin`.
+- `restaurarProgressoAdmin` `data-tab` + whitelist; `sessionStorage`.
+- `csvEscape`, `esc`, `https`, `BID`.
+- `caixa` `objetoPlano`, `new Date||0`, `esc`.
+
+### Segurança
+
+- `ADMIN_UID` + `isAdmin` no cliente; `migrarFinanceiro`; login `type=password`; `signOut` non-admin.
+- XSS em `p.id`, `g.id`, `n`, `p.tab`, inline `onclick/ontoggle`; `APP.utils.esc`.
+- Regras propostas: admin por UID; `config` público só leitura; participante só cria `pago=0/status=pendente`; `nome<=80`; `jogos 1..20`; `boloes`; `bolaoAdmin`.
+- Ainda precisa publicar/testar regras, App Check, anti-spam; `CONFIG.pixCopiaCola` hardcoded.
+
 ## [1.0.0] - 2026-12-05
 
 ### Adicionado
