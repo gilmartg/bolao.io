@@ -2,6 +2,12 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.2.1] - 2026-12-06
+
+### Adicionado
+
+- Botão "Cadastrar novo participante" na tela de PIX: com confirmação, limpa nome, jogos e progresso salvo (`sessionStorage`) e volta ao formulário inicial.
+
 ## [1.2.0] - 2026-12-06
 
 ### Adicionado

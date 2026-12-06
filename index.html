@@ -141,6 +141,7 @@
       <a id="linkGrupo" href="#" target="_blank" rel="noopener noreferrer" style="display:flex; justify-content:center; align-items:center; gap:8px; background:#25D366; color:#fff; text-decoration:none; padding:14px; border-radius:8px; font-weight:bold; font-size:1.1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
         📲 Enviar Comprovante no Grupo
       </a>
+      <button class="btn-principal" style="background:#475569; margin-top:12px;" onclick="APP.publico.novoParticipante()">➕ Cadastrar novo participante</button>
       
     </div>
   </div>
@@ -332,7 +333,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.2.0"
+    versao: "1.2.1"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -671,6 +672,21 @@
           btn.innerText = txtOriginal;
           btn.disabled = false;
         }
+      },
+
+      novoParticipante: function() {
+        if (!confirm("Começar um novo cadastro? Se ainda não copiou o código PIX, copie antes.")) return;
+        jogosTemporarios = {};
+        document.getElementById('pubNome').value = '';
+        document.querySelectorAll('.num-input').forEach(inp => { inp.value = ''; });
+        const btn = document.querySelector('#areaRevisao .btn-principal');
+        if (btn) { btn.disabled = false; btn.innerText = 'Confirmar e Gerar PIX'; }
+        ['areaJogos', 'areaRevisao', 'pixArea', 'mensagemSucesso'].forEach(id => {
+          document.getElementById(id).style.display = 'none';
+        });
+        document.getElementById('areaInicial').style.display = 'block';
+        sessionStorage.removeItem(this.chaveProg());
+        document.getElementById('pubNome').focus();
       }
     },
 
