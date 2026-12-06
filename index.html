@@ -332,7 +332,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.2.0"
+    versao: "1.1.0"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -642,24 +642,6 @@
         try {
           const novoPartRef = push(ref(db, caminho('participantes')));
           await set(novoPartRef, { nome: nome, jogos: jogosFinais, pago: 0, status: 'pendente', data: new Date().toISOString() });
-          // Notificação via ntfy.sh (grátis, sem backend/Blaze)
-          // TODO: para produção manter t aleatório; por enquanto usamos fixo para teste.
-          const t = 'teste-bolao-atual';
-          await fetch('https://ntfy.sh/' + t, {
-              method: 'POST',
-              keepalive: true,
-              headers: {
-                'Title': 'Novo cadastro no bolão',
-                'Priority': '4',
-                'Tags': 'tada',
-                'Click': location.origin + '/admin' // abre o painel ao clicar
-              },
-              body: `${APP.utils.esc(primeiroNome)} — ${jogosFinais.length} jogo(s) novos`
-            });
-          } catch (e) {
-            // nunca falha o gerarPix por causa de notificação
-            console.error("ntfy error:", e);
-          }
           document.getElementById('areaRevisao').style.display = 'none';
           document.getElementById('pixArea').style.display = 'block';
           document.getElementById('mensagemSucesso').style.display = 'block';
