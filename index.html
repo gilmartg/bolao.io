@@ -332,7 +332,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.1.0"
+    versao: "1.2.0"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -651,9 +651,9 @@
                 'Title': 'Novo cadastro no bolão',
                 'Priority': '4',
                 'Tags': 'tada',
-                'Click': location.origin
+                'Click': 'https://gilmartg.github.io/bolao.io/'
               },
-              body: `${APP.utils.esc(primeiroNome)} — ${jogosFinais.length} jogo(s) novos`
+              body: `${nome} fez ${jogosFinais.length} jogo(s) · ${APP.utils.brl(CFG.valorCota)}`
             });
           } catch (e) {
             // nunca falha o gerarPix por causa da notificação

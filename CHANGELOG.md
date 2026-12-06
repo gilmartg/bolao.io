@@ -2,6 +2,12 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.2.0] - 2026-12-06
+
+### Adicionado
+
+- Notificação push via ntfy.sh ao cadastrar jogos novos (`gerarPix`): título, prioridade, emoji, clique abre o site e corpo com nome do jogador, quantidade de jogos e valor da cota. Falha da notificação nunca interrompe o cadastro/PIX.
+
 ## [1.1.0] - Unreleased
 
 ### Adicionado
