@@ -114,6 +114,7 @@
       <div class="card-regras" id="pubRegras"></div>
       <label>Seu Nome Completo:</label>
       <input type="text" id="pubNome" class="input-nome" placeholder="Ex: João da Silva" maxlength="80" />
+      <div id="barraLote" style="display:none; margin-bottom:15px;"></div>
       <button class="btn-principal" onclick="APP.publico.abrirJogos()">Cadastrar Jogos</button>
     </div>
 
@@ -126,12 +127,16 @@
     <div id="areaRevisao" class="revisao-bloco">
       <label>Confira seus jogos:</label>
       <div id="pubRevisao"></div>
-      <button class="btn-principal" style="margin-top: 15px;" onclick="APP.publico.gerarPix()">Confirmar e Gerar PIX</button>
+      <button class="btn-principal" style="margin-top: 15px;" onclick="APP.publico.confirmarParticipante()">✓ Confirmar e cadastrar outra pessoa</button>
+      <button class="btn-confirmar-jogos" id="btnGerarPix" style="background:#0ea5e9; color:#fff;" onclick="APP.publico.gerarPix()">💠 Gerar PIX</button>
     </div>
 
     <div id="pixArea" class="pix-box">
       <div id="mensagemSucesso" style="display:none; margin-bottom: 15px; background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; font-weight: bold; border: 1px solid #86efac;">✅ Jogos registrados com sucesso!</div>
+      <div id="pixLoteLista" style="display:none; font-size:0.85rem; color:#333; margin-bottom:10px; text-align:left; background:#f9fafb; border:1px solid #d1d5db; border-radius:8px; padding:10px;"></div>
       <div id="pixPagar"><p style="font-weight:bold; color:var(--primary); margin-bottom:10px; font-size:1.1rem;">Pague com PIX:</p>
+      <p id="pixValorTotal" style="font-weight:bold; color:#111827; font-size:1.2rem; margin-bottom:10px;"></p>
+      <div id="pixQr" style="max-width:220px; margin:0 auto 10px;"></div>
       <img id="pixImg" src="QRCODE_Mercado Pago.jpg" alt="QR Code PIX" onerror="this.style.display='none'">
       <p style="font-size:0.9rem; color:#333; font-weight:bold; margin-bottom:10px;">Ou copie o código abaixo:</p>
       <div class="pix-code" onclick="APP.utils.copiarPix()">Clique para copiar o código PIX</div>
@@ -320,6 +325,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import { getDatabase, ref, onValue, set, update, push, get } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import qrcode from "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm";
 
   const CONFIG = {
     firebase: {
@@ -333,7 +339,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.2.1"
+    versao: "1.3.0"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -365,6 +371,9 @@
   if (!/^[\w-]{1,40}$/.test(BID)) BID = 'principal';
   let CFG = padraoDe(BID);
   let BOLOES = {};
+  let LOTE = [];
+  let VALOR_PIX_ATUAL = 0;
+  try { LOTE = JSON.parse(sessionStorage.getItem('bolao_lote_' + BID) || '[]') || []; } catch (e) { LOTE = []; }
   // O bolão principal continua em "bolao" (nada precisa ser migrado); os novos ficam em "boloes/<id>"
   const baseDe = (id) => id === 'principal' ? 'bolao' : `boloes/${id}`;
   const caminho = (p) => baseDe(BID) + (p ? '/' + p : '');
@@ -492,11 +501,12 @@
         return isNaN(num) ? 0 : num;
       },
 
-      pixCodigo: () => {
-        if (CFG.pixChave && CFG.pixNome && CFG.pixCidade) return montarPix({ chave: CFG.pixChave, nome: CFG.pixNome, cidade: CFG.pixCidade, valor: CFG.valorCota });
-        return BID === 'principal' && CFG.valorCota === 20 ? CONFIG.pixCopiaCola : '';
+      pixCodigo: (valor) => {
+        const v = Number(valor) || CFG.valorCota;
+        if (CFG.pixChave && CFG.pixNome && CFG.pixCidade) return montarPix({ chave: CFG.pixChave, nome: CFG.pixNome, cidade: CFG.pixCidade, valor: v });
+        return BID === 'principal' && v === 20 ? CONFIG.pixCopiaCola : '';
       },
-      copiarPix: () => { const c = APP.utils.pixCodigo(); if (c) navigator.clipboard.writeText(c).then(() => alert("PIX copiado!")).catch(() => alert("Selecione o código PIX e copie manualmente.")); },
+      copiarPix: () => { const c = APP.utils.pixCodigo(VALOR_PIX_ATUAL || CFG.valorCota); if (c) navigator.clipboard.writeText(c).then(() => alert("PIX copiado!")).catch(() => alert("Selecione o código PIX e copie manualmente.")); },
       
       csvEscape: (str) => {
         if (str === null || str === undefined) return '""';
@@ -565,6 +575,7 @@
           if (p.estagio === 'areaJogos') mostrar('areaJogos');
           else if (p.estagio === 'areaRevisao') { mostrar('areaJogos'); APP.publico.confirmarJogos(true); }
           else if (p.estagio === 'pixArea' && p.concluido) {
+            if (LOTE.length) { APP.publico.mostrarPix(); return; }
             mostrar('pixArea');
             document.getElementById('mensagemSucesso').style.display = 'block';
             document.getElementById('mensagemSucesso').innerHTML = `✅ Jogos de <b>${APP.utils.esc(String(p.nome || '').split(' ')[0])}</b> registrados!`;
@@ -619,6 +630,8 @@
         document.getElementById('areaJogos').style.display = 'none';
         document.getElementById('areaRevisao').style.display = 'block';
         for (let i = 1; i <= CFG.jogos; i++) document.getElementById(`bolinhas-${i}`).innerHTML = jogosTemporarios[i].map(n => `<div class="bolinha">${APP.utils.esc(n)}</div>`).join('');
+        const bPix = document.getElementById('btnGerarPix');
+        if (bPix) bPix.innerText = `💠 Gerar PIX · ${LOTE.length + 1} pessoa(s) · ${APP.utils.brl((LOTE.length + 1) * Number(CFG.valorCota))}`;
         if (!isRestore) this.salvarProgresso();
       },
 
@@ -629,61 +642,172 @@
         this.salvarProgresso();
       },
 
-      gerarPix: async function() {
+      chaveLote: () => 'bolao_lote_' + BID,
+
+      salvarLote: function() {
+        try { sessionStorage.setItem(this.chaveLote(), JSON.stringify(LOTE)); } catch (e) { console.error('Erro ao salvar lote', e); }
+      },
+
+      totalLote: function() { return LOTE.length * Number(CFG.valorCota); },
+
+      atualizarBarraLote: function() {
+        const el = document.getElementById('barraLote');
+        if (!el) return;
+        if (!LOTE.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+        el.style.display = 'block';
+        el.innerHTML = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#ecfdf5; border:2px dashed #34d399; border-radius:10px; padding:10px; color:#065f46;">
+          <strong style="flex:1;">🧺 Lote: ${LOTE.length} pessoa(s) · ${APP.utils.brl(this.totalLote())}</strong>
+          <button class="btn-editar" style="background:#0ea5e9;" onclick="APP.publico.gerarPixLote()">💠 Gerar PIX</button>
+          <button class="btn-editar" style="background:#dc2626;" onclick="APP.publico.limparLote()">🗑 Limpar</button>
+        </div>`;
+      },
+
+      limparLote: function() {
+        if (LOTE.length && !confirm('Limpar o lote? Os participantes já cadastrados continuam salvos no servidor.')) return;
+        LOTE = [];
+        this.salvarLote();
+        this.atualizarBarraLote();
+      },
+
+      notificar: async function(nome, qtd) {
+        try {
+          await fetch('https://ntfy.sh/teste-bolao-atual', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+              'Title': 'Novo cadastro no bolão',
+              'Priority': '4',
+              'Tags': 'tada',
+              'Click': 'https://gilmartg.github.io/bolao.io/'
+            },
+            body: `${nome} fez ${qtd} jogo(s) · ${APP.utils.brl(CFG.valorCota)}`
+          });
+        } catch (e) { console.error("ntfy error:", e); }
+      },
+
+      salvarParticipante: async function(nome, jogosFinais) {
+        const novoPartRef = push(ref(db, caminho('participantes')));
+        await set(novoPartRef, { nome: nome, jogos: jogosFinais, pago: 0, status: 'pendente', data: new Date().toISOString() });
+        this.notificar(nome, jogosFinais.length);
+      },
+
+      jogosRevisao: function() {
         const nome = document.getElementById('pubNome').value.trim();
-        const primeiroNome = nome.split(' ')[0];
+        if (!nome) return null;
         const jogosFinais = Array.from({ length: CFG.jogos }, (_, k) => (jogosTemporarios[k + 1] || []).join(' - '));
         for (const jogo of jogosFinais) {
-          if (!APP.utils.validarJogoCompleto(jogo)) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
+          if (!APP.utils.validarJogoCompleto(jogo)) return null;
         }
+        return { nome, jogos: jogosFinais };
+      },
+
+      limparFormulario: function() {
+        jogosTemporarios = {};
+        document.getElementById('pubNome').value = '';
+        document.querySelectorAll('.num-input').forEach(inp => { inp.value = ''; });
+        ['areaJogos', 'areaRevisao', 'pixArea', 'mensagemSucesso'].forEach(id => {
+          document.getElementById(id).style.display = 'none';
+        });
+      },
+
+      confirmarParticipante: async function() {
+        const p = this.jogosRevisao();
+        if (!p) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
         const btn = document.querySelector('#areaRevisao .btn-principal');
         const txtOriginal = btn.innerText;
         btn.innerText = "Salvando no servidor...";
         btn.disabled = true;
         try {
-          const novoPartRef = push(ref(db, caminho('participantes')));
-          await set(novoPartRef, { nome: nome, jogos: jogosFinais, pago: 0, status: 'pendente', data: new Date().toISOString() });
-          // Notificação via ntfy.sh (grátis, sem backend/Blaze)
-          try {
-            await fetch('https://ntfy.sh/teste-bolao-atual', {
-              method: 'POST',
-              keepalive: true,
-              headers: {
-                'Title': 'Novo cadastro no bolão',
-                'Priority': '4',
-                'Tags': 'tada',
-                'Click': 'https://gilmartg.github.io/bolao.io/'
-              },
-              body: `${nome} fez ${jogosFinais.length} jogo(s) · ${APP.utils.brl(CFG.valorCota)}`
-            });
-          } catch (e) {
-            // nunca falha o gerarPix por causa da notificação
-            console.error("ntfy error:", e);
-          }
-          document.getElementById('areaRevisao').style.display = 'none';
-          document.getElementById('pixArea').style.display = 'block';
-          document.getElementById('mensagemSucesso').style.display = 'block';
-          document.getElementById('mensagemSucesso').innerHTML = `✅ Jogos de <b>${APP.utils.esc(primeiroNome)}</b> registrados!`;
-          document.getElementById('pixArea').scrollIntoView({ behavior: 'smooth' });
-          this.salvarProgresso();
+          await this.salvarParticipante(p.nome, p.jogos);
+          LOTE.push({ nome: p.nome, jogos: p.jogos });
+          this.salvarLote();
+          sessionStorage.removeItem(this.chaveProg());
+          this.limparFormulario();
+          document.getElementById('areaInicial').style.display = 'block';
+          this.atualizarBarraLote();
+          document.getElementById('pubNome').focus();
         } catch (error) {
           console.error("ERRO FIREBASE:", error);
           alert("Erro de Conexão. Verifique sua internet.\n\nDetalhes: " + error.message);
+        } finally {
           btn.innerText = txtOriginal;
           btn.disabled = false;
         }
       },
 
+      gerarPix: async function() {
+        const p = this.jogosRevisao();
+        if (!p) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
+        const btn = document.getElementById('btnGerarPix');
+        const txtOriginal = btn.innerText;
+        btn.innerText = "Salvando no servidor...";
+        btn.disabled = true;
+        try {
+          await this.salvarParticipante(p.nome, p.jogos);
+          LOTE.push({ nome: p.nome, jogos: p.jogos });
+          this.salvarLote();
+          this.mostrarPix();
+        } catch (error) {
+          console.error("ERRO FIREBASE:", error);
+          alert("Erro de Conexão. Verifique sua internet.\n\nDetalhes: " + error.message);
+        } finally {
+          btn.innerText = txtOriginal;
+          btn.disabled = false;
+        }
+      },
+
+      gerarPixLote: function() {
+        if (!LOTE.length) return;
+        this.mostrarPix();
+      },
+
+      mostrarPix: function() {
+        const total = this.totalLote();
+        VALOR_PIX_ATUAL = total;
+        document.getElementById('areaInicial').style.display = 'none';
+        document.getElementById('areaJogos').style.display = 'none';
+        document.getElementById('areaRevisao').style.display = 'none';
+        document.getElementById('pixArea').style.display = 'block';
+        document.getElementById('mensagemSucesso').style.display = 'block';
+        document.getElementById('mensagemSucesso').innerHTML = `✅ <b>${LOTE.length}</b> participante(s) registrados!`;
+        const elTotal = document.getElementById('pixValorTotal');
+        if (elTotal) elTotal.textContent = 'Total: ' + APP.utils.brl(total);
+        const lista = document.getElementById('pixLoteLista');
+        if (lista) {
+          if (LOTE.length > 1) {
+            lista.style.display = 'block';
+            lista.innerHTML = LOTE.map(p => `• ${APP.utils.esc(p.nome)} (${p.jogos.length} jogo(s))`).join('<br>');
+          } else {
+            lista.style.display = 'none';
+            lista.innerHTML = '';
+          }
+        }
+        const codigo = APP.utils.pixCodigo(total);
+        const qrEl = document.getElementById('pixQr');
+        if (qrEl) {
+          qrEl.innerHTML = '';
+          if (codigo) {
+            try {
+              const qr = qrcode(0, 'M');
+              qr.addData(codigo);
+              qr.make();
+              qrEl.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 12, scalable: true });
+            } catch (e) { console.error('QR error:', e); }
+          }
+        }
+        document.getElementById('pixPagar').style.display = codigo ? 'block' : 'none';
+        document.getElementById('pixSem').style.display = codigo ? 'none' : 'block';
+        document.getElementById('pixImg').style.display = (qrEl && qrEl.innerHTML) ? 'none' : (BID === 'principal' && !CFG.pixChave && total === 20) ? '' : 'none';
+        document.getElementById('pixArea').scrollIntoView({ behavior: 'smooth' });
+        this.salvarProgresso();
+      },
+
       novoParticipante: function() {
         if (!confirm("Começar um novo cadastro? Se ainda não copiou o código PIX, copie antes.")) return;
-        jogosTemporarios = {};
-        document.getElementById('pubNome').value = '';
-        document.querySelectorAll('.num-input').forEach(inp => { inp.value = ''; });
-        const btn = document.querySelector('#areaRevisao .btn-principal');
-        if (btn) { btn.disabled = false; btn.innerText = 'Confirmar e Gerar PIX'; }
-        ['areaJogos', 'areaRevisao', 'pixArea', 'mensagemSucesso'].forEach(id => {
-          document.getElementById(id).style.display = 'none';
-        });
+        this.limparFormulario();
+        LOTE = [];
+        this.salvarLote();
+        this.atualizarBarraLote();
         document.getElementById('areaInicial').style.display = 'block';
         sessionStorage.removeItem(this.chaveProg());
         document.getElementById('pubNome').focus();
@@ -789,7 +913,7 @@
           await signOut(auth);
           isAdmin = false;
           sessionStorage.removeItem('bolao_admin_progresso');
-          Object.keys(sessionStorage).filter(k => k.startsWith('bolao_progresso')).forEach(k => sessionStorage.removeItem(k));
+          Object.keys(sessionStorage).filter(k => k.startsWith('bolao_progresso') || k.startsWith('bolao_lote_')).forEach(k => sessionStorage.removeItem(k));
           window.location.reload();
         } catch (error) {
           alert("Erro ao sair da área administrativa.");
@@ -1578,10 +1702,12 @@
       APP.publico.montar();
       APP.publico.restaurarProgresso();
     }
-    const codigo = APP.utils.pixCodigo();
-    $('pixPagar').style.display = codigo ? 'block' : 'none';
-    $('pixSem').style.display = codigo ? 'none' : 'block';
-    $('pixImg').style.display = (BID === 'principal' && !CFG.pixChave) ? '' : 'none';
+    if (document.getElementById('pixArea').style.display !== 'block') {
+      const codigo = APP.utils.pixCodigo();
+      $('pixPagar').style.display = codigo ? 'block' : 'none';
+      $('pixSem').style.display = codigo ? 'none' : 'block';
+      $('pixImg').style.display = (BID === 'principal' && !CFG.pixChave) ? '' : 'none';
+    }
     const grupo = /^https:\/\//.test(CFG.grupo || '') ? CFG.grupo : '';
     $('linkGrupo').style.display = grupo ? 'flex' : 'none';
     $('txtGrupo').style.display = grupo ? 'block' : 'none';
@@ -1626,6 +1752,7 @@
   document.getElementById('inputCusto').addEventListener('input', () => APP.admin.salvarProgressoAdmin());
 
   ouvirConfig();
+  APP.publico.atualizarBarraLote();
 
   onAuthStateChanged(auth, (user) => {
     isAdmin = !!user && user.uid === ADMIN_UID;

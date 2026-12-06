@@ -2,6 +2,20 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.3.0] - 2026-12-06
+
+### Adicionado
+
+- Modo lote: acumula vários participantes (`LOTE`, `sessionStorage bolao_lote_<BID>`) e gera um PIX único com o total (`LOTE.length × valorCota`), com barra de resumo no início, botão "Gerar PIX" na revisão e lista de participantes no PIX.
+- QR Code do PIX gerado no navegador para qualquer valor (`qrcode-generator` via CDN), substituindo a imagem estática quando há código.
+- `confirmarParticipante`: salva o participante no Firebase e volta ao formulário para o próximo.
+- `mostrarPix`, `gerarPixLote`, `limparLote`, `atualizarBarraLote`, `salvarParticipante`, `notificar` (extraídos do fluxo antigo).
+- `pixCodigo(valor)` aceita valor dinâmico; `copiarPix` copia o valor atual do PIX.
+
+### Corrigido
+
+- Botão "Salvando no servidor..." ficava travado no segundo participante (estado do botão não era restaurado).
+
 ## [1.2.1] - 2026-12-06
 
 ### Adicionado
