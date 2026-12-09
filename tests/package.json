@@ -1,0 +1,12 @@
+{
+  "name": "bolao-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test unit.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

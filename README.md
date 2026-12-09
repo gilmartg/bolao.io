@@ -43,6 +43,19 @@ python -m http.server 8080
 
 O site usa o Firebase de produção. Para testar sem gravar dados reais, use um projeto Firebase separado ou o emulador.
 
+## Testes
+
+```bash
+cd tests
+npm install
+npm run test:unit
+npm run test:e2e
+```
+
+- `unit.mjs` extrai o bloco `PURE` do `index.html` e testa as funções puras de dinheiro e códigos.
+- `e2e.js` sobe um servidor local e abre `?demo=1` no Playwright; não toca no Firebase real.
+- Se necessário, instale o navegador: `npx playwright install chromium`. Para usar o Chrome já instalado: `PW_CHANNEL=chrome npm run test:e2e` (no PowerShell, defina `$env:PW_CHANNEL='chrome'` antes).
+
 ## Firebase
 
 Projeto: `bolao-2a310`.
@@ -59,9 +72,19 @@ Projeto: `bolao-2a310`.
 - `bolaoAdmin/registro` + `bolaoAdmin/registros/<id>`; `bolaoAdmin/seguro` + `bolaoAdmin/seguro/<id>`; `bolaoAdmin/boloes`.
 - **Não migrar dados cegamente.** Fazer backup antes.
 
+### Cadastros antigos (sem código)
+
+Quem já participava antes da consulta existir não tem código. O admin resolve em três passos:
+
+1. Painel admin → aba **Caixa** → **Sincronizar consulta**. Isso gera um código novo para cada cadastro sem código (ou com código inválido) e publica `consulta/<codigo>`.
+2. Clique em **Códigos para enviar**, busque a pessoa e use **Copiar mensagem** ou **WhatsApp**. A mensagem já traz o link `?c=CODIGO`.
+3. A **Baixar Planilha (.CSV)** também inclui a coluna `Código`, para quem preferir distribuir por outro canal.
+
+A consulta pública continua sendo só por código; não existe busca por nome, para não expor os cadastros.
+
 ### Publicar as regras
 
-As regras do arquivo **não são publicadas automaticamente**. A v1.4.0 adiciona os nós `consulta` e `resultado`; publique as regras antes de usar a consulta pública e a publicação do resultado. As regras também restringem a leitura de participantes, caixa e custo ao admin — confira o que está publicado no console do Firebase.
+As regras do arquivo **não são publicadas automaticamente**. As regras incluem os nós `consulta` e `resultado` (desde a v1.4.0); publique-as antes de usar a consulta pública e a publicação do resultado. As regras também restringem a leitura de participantes, caixa e custo ao admin — confira o que está publicado no console do Firebase.
 
 1. Confirme o UID do admin em Firebase Console → Authentication → Usuários.
 2. Troque o UID nas regras se ele não for `rGJbVzuhLnYfuEgdToE1UYOFHpo1`.
@@ -128,6 +151,6 @@ Nunca mova nem apague tags de release. Se precisar de uma correção, crie uma n
 ## Limitações conhecidas / próximos passos
 
 - Login do admin usa formulário `type=password`, mas **não há App Check** nem limite de requisições; o cadastro público pode receber spam.
-- Não há testes automatizados nem emulação Firebase neste projeto.
+- A cobertura de testes ainda é pequena (funções puras + fluxo de códigos); os demais fluxos são testados manualmente no demo. O demo não simula as regras do Firebase.
 - Preço e `CONFIG.pixCopiaCola` (PIX copia-cola `R$20`) ainda têm fallback hardcoded no `index.html`; ao mudar o valor, atualize também payload PIX e QR Code. `pixChave/pixNome/pixCidade` permitem Pix dinâmico.
 - Regras `numChildren`, publicação, `boloes` e multi-bolão precisam ser testadas no Firebase antes de publicar.
