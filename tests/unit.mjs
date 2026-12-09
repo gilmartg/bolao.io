@@ -1,21 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import { webcrypto } from 'node:crypto';
-
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const bloco = html.match(/\/\* PURE:BEGIN \*\/([\s\S]*?)\/\* PURE:END \*\//);
-assert.ok(bloco, 'bloco PURE não encontrado no index.html');
-
-const contexto = vm.createContext({
-  crypto: webcrypto,
-  console,
-  objetoPlano: (v) => (v && typeof v === 'object' ? v : {}),
-});
-vm.runInContext(`${bloco[1]}
-;globalThis.__pure = { gerarCodigo, centsDe, brlCents, consultaDe, codigoValido, linkConsulta, mensagemCodigo, codigosDeParticipantes, calcularRateio, extrairValores, agruparLotes, conciliarLotes };`, contexto);
-const P = vm.runInContext('__pure', contexto);
+import P from './pure.mjs';
 
 const participante = (nome, extra = {}) => ({
   nome,
@@ -34,6 +19,25 @@ test('codigoValido: só aceita 6 caracteres maiúsculos', () => {
   assert.equal(P.codigoValido('abc234'), false);
   assert.equal(P.codigoValido('ABC23'), false);
   assert.equal(P.codigoValido(''), false);
+});
+
+test('codigoUnico: preserva único e regenera inválido/duplicado', () => {
+  const usados = new Set(['AAA222']);
+  const r1 = P.codigoUnico('BBB333', usados, () => 'XXX999');
+  assert.equal(r1.codigo, 'BBB333');
+  assert.equal(r1.novo, false);
+  assert.equal(usados.has('BBB333'), true);
+  const fila = ['AAA222', 'BBB333', 'CCC444'];
+  const r2 = P.codigoUnico('AAA222', usados, () => fila.shift());
+  assert.equal(r2.codigo, 'CCC444');
+  assert.equal(r2.novo, true);
+  assert.equal(usados.has('CCC444'), true);
+  const r3 = P.codigoUnico('abc123', usados, () => 'DDD555');
+  assert.equal(r3.codigo, 'DDD555');
+  assert.equal(r3.novo, true);
+  const r4 = P.codigoUnico(123456, new Set(), () => 'EEE666');
+  assert.equal(r4.codigo, '123456');
+  assert.equal(r4.novo, false);
 });
 
 test('centavos e formatação BRL', () => {

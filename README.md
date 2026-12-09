@@ -49,11 +49,16 @@ O site usa o Firebase de produção. Para testar sem gravar dados reais, use um 
 cd tests
 npm install
 npm run test:unit
+npm run test:stress
 npm run test:e2e
 ```
 
-- `unit.mjs` extrai o bloco `PURE` do `index.html` e testa as funções puras de dinheiro e códigos.
-- `e2e.js` sobe um servidor local e abre `?demo=1` no Playwright; não toca no Firebase real.
+- `pure.mjs` carrega o bloco `PURE` do `index.html` para os testes em Node.
+- `unit.mjs` cobre as funções puras de dinheiro e códigos.
+- `stress.mjs` roda volume e propriedades: 10 mil cadastros na lista de códigos, rateios aleatórios (soma fechada em centavos), 5 mil cadastros em 500 lotes e 1.000 lotes conciliados.
+- `e2e.js` e `exploratorio.js` sobem um servidor local e abrem `?demo=1` no Playwright; não tocam no Firebase real. O exploratório cobre 200 cadastros legados, duplicidade, XSS, CSV, concorrência e multi-bolão.
+- Para simular um bolão maior: `$env:STRESS_N='996'; npm run test:e2e` (PowerShell) ou `STRESS_N=996 npm run test:e2e`.
+- Para procurar instabilidade: `npx playwright test --repeat-each=3`.
 - Se necessário, instale o navegador: `npx playwright install chromium`. Para usar o Chrome já instalado: `PW_CHANNEL=chrome npm run test:e2e` (no PowerShell, defina `$env:PW_CHANNEL='chrome'` antes).
 
 ## Firebase

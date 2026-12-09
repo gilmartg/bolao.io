@@ -399,6 +399,7 @@
 
   let estado = { participantes: {}, caixa: {}, custoJogos: 0 };
   let CODIGOS_ADMIN = [];
+  let sincronizandoConsulta = false;
   let isAdmin = false;
   let registro = {};
   let registroCarregado = false;
@@ -510,6 +511,16 @@
     data: p.data || new Date().toISOString()
   });
   const codigoValido = (c) => /^[A-Z0-9]{6}$/.test(String(c || ''));
+
+  // Mantém o código atual se for válido e ainda não usado; senão gera outro único.
+  const codigoUnico = (atual, usados, gerar) => {
+    const c = codigoValido(atual) ? String(atual) : '';
+    if (c && !usados.has(c)) { usados.add(c); return { codigo: c, novo: false }; }
+    let novo;
+    do { novo = gerar(); } while (usados.has(novo));
+    usados.add(novo);
+    return { codigo: novo, novo: true };
+  };
 
   // Link público da consulta: ?b=<bolão>&c=<código> (o principal dispensa b).
   const linkConsulta = (base, bid, codigo) => {
@@ -1756,18 +1767,23 @@
       },
 
       sincronizarConsulta: async function() {
-        if (!isAdmin) return;
+        if (!isAdmin || sincronizandoConsulta) return;
+        sincronizandoConsulta = true;
+        try { await this.executarSincronizacao(); }
+        finally { sincronizandoConsulta = false; }
+      },
+
+      executarSincronizacao: async function() {
         const ids = Object.keys(estado.participantes).filter(id => estado.participantes[id] && typeof estado.participantes[id] === 'object');
         if (!ids.length) return alert('Sem participantes.');
-        const usados = new Set(ids.map(id => estado.participantes[id].codigo).filter(c => codigoValido(c)));
+        const usados = new Set();
         const updates = {}, novosCodigos = {};
         let novos = 0;
         ids.forEach(id => {
           const p = estado.participantes[id];
-          let cod = codigoValido(p.codigo) ? p.codigo : '';
-          if (!cod) {
-            do { cod = gerarCodigo(6); } while (usados.has(cod));
-            usados.add(cod);
+          const escolha = codigoUnico(p.codigo, usados, () => gerarCodigo(6));
+          const cod = escolha.codigo;
+          if (escolha.novo) {
             updates[`participantes/${id}/codigo`] = cod;
             novosCodigos[id] = cod;
             novos++;
@@ -1796,7 +1812,7 @@
         const com = CODIGOS_ADMIN.filter(x => x.codigo).length;
         const falta = CODIGOS_ADMIN.length - com;
         el.innerHTML = `<div class="msg">${com} de ${CODIGOS_ADMIN.length} cadastro(s) com código.${falta ? ` ${falta} sem código: use “Sincronizar consulta”.` : ''}</div>
-          <input id="buscaCodigos" placeholder="🔍 Buscar nome..." oninput="APP.admin.filtrarCodigos()" style="margin-bottom:8px;">
+          <input id="buscaCodigos" placeholder="🔍 Buscar nome ou código..." oninput="APP.admin.filtrarCodigos()" style="margin-bottom:8px;">
           <div id="listaCodigos"></div>`;
         this.filtrarCodigos();
       },
@@ -1806,7 +1822,7 @@
         if (!el) return;
         const esc = APP.utils.esc;
         const termo = normNome(document.getElementById('buscaCodigos')?.value || '');
-        const lista = CODIGOS_ADMIN.filter(x => !termo || normNome(x.nome).includes(termo));
+        const lista = CODIGOS_ADMIN.filter(x => !termo || normNome(x.nome).includes(termo) || (x.codigo && normNome(x.codigo).includes(termo)));
         if (!lista.length) { el.innerHTML = '<div class="empty">Nada encontrado.</div>'; return; }
         el.innerHTML = lista.map(x => {
           if (!x.codigo) return `<div class="item"><div class="top"><strong>${esc(x.nome)}</strong><span class="badge no">sem código</span></div></div>`;

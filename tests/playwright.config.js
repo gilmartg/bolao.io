@@ -4,7 +4,7 @@ const canal = process.env.PW_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: '.',
-  testMatch: /e2e\.js/,
+  testMatch: /(e2e|exploratorio)\.js/,
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,

@@ -12,7 +12,9 @@ Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
 ### Corrigido
 
-- **Sincronizar consulta** agora gera código novo para cadastro com código ausente ou inválido; a gravação continua atômica (se falhar, nenhum código fica pela metade).
+- **Sincronizar consulta** agora gera código novo para cadastro com código ausente, inválido ou duplicado (o primeiro cadastro mantém o código); a gravação continua atômica (se falhar, nenhum código fica pela metade).
+- A busca de **Códigos para enviar** aceita nome ou código.
+- Sincronizações simultâneas são bloqueadas, evitando códigos órfãos no nó `consulta`.
 
 ### Testes
 
