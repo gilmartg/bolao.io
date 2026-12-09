@@ -2,6 +2,30 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.4.0] - 2026-12-09
+
+### Adicionado
+
+- **Rateio por faixa:** o prêmio de cada faixa (Sena/Quina/Quadra) é dividido entre os jogos vencedores, em centavos (sem perder nem criar dinheiro). Considera só quem quitou (opção para incluir os demais), mostra faixa sem ganhador, sobra de arredondamento e quanto cada pessoa recebe. O modo igualitário continua disponível, agora só entre quitados.
+- Ranking de acertos (top 10) na conferência; resumo do WhatsApp inclui o rateio.
+- Busca do resultado oficial da Mega-Sena (API pública da comunidade; se falhar, digite manualmente).
+- **Publicar resultado** na página do bolão (nó `resultado`, leitura pública, escrita admin), com "Despublicar".
+- **Conciliação de PIX:** centavos de identificação por lote (opcional, exige chave Pix), lista de lotes aguardando pagamento com o valor exato esperado, e conciliação colando o extrato (casa valor com lote e quita o lote com um clique).
+- **Código de consulta** (6 caracteres) por participante: "Consultar meu cadastro" mostra status do pagamento, jogos e acertos; link `?c=CODIGO`; status do pagamento ao vivo na tela do PIX. Nó `consulta/<codigo>` (leitura pública por código, criação pública restrita, alteração só admin).
+- "Completar todos os jogos" (surpresinha) e "Compartilhar este bolão".
+- Botão "Sincronizar consulta" (gera códigos para cadastros antigos e publica a consulta).
+- **Modo demo local:** `index.html?demo=1` usa um Firebase falso (`demo-firebase.js`) com dados de exemplo; nada vai ao Firebase real.
+- Backup passa a incluir `consulta` e `resultado`.
+
+### Corrigido
+
+- Logout também limpa `bolao_loteinfo_*` (identificação/centavos do lote), além de `bolao_lote_*` e do progresso.
+
+### Atenção
+
+- As regras do Firebase mudaram (`consulta` e `resultado`). **Publique `database.rules.json` antes de usar em produção**; sem isso o cadastro continua funcionando, mas a consulta pública e a publicação do resultado falham.
+- `index.html` agora carrega o Firebase com `import()` dinâmico (necessário para o modo demo). `demo-firebase.js` não é publicado pelo workflow, de propósito.
+
 ## [1.3.0] - 2026-12-06
 
 ### Adicionado

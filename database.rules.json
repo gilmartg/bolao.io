@@ -20,6 +20,16 @@
       "custoJogos": {
         ".read": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'",
         ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'"
+      },
+      "consulta": {
+        "$c": {
+          ".read": true,
+          ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1' || (!data.exists() && $c.matches(/^[A-Z0-9]{6}$/) && newData.child('pago').val() === 0 && newData.child('status').val() === 'pendente' && newData.child('nome').isString() && newData.child('nome').val().length > 0 && newData.child('nome').val().length <= 80 && newData.child('jogos').hasChildren() && newData.child('jogos').numChildren() >= 1 && newData.child('jogos').numChildren() <= 20 && newData.child('jogos').child('0').isString() && !newData.child('jogos').child('20').exists())"
+        }
+      },
+      "resultado": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'"
       }
     },
     "boloes": {
@@ -42,6 +52,16 @@
         },
         "custoJogos": {
           ".read": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'",
+          ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'"
+        },
+        "consulta": {
+          "$c": {
+            ".read": true,
+            ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1' || (!data.exists() && $c.matches(/^[A-Z0-9]{6}$/) && newData.child('pago').val() === 0 && newData.child('status').val() === 'pendente' && newData.child('nome').isString() && newData.child('nome').val().length > 0 && newData.child('nome').val().length <= 80 && newData.child('jogos').hasChildren() && newData.child('jogos').numChildren() >= 1 && newData.child('jogos').numChildren() <= 20 && newData.child('jogos').child('0').isString() && !newData.child('jogos').child('20').exists())"
+          }
+        },
+        "resultado": {
+          ".read": true,
           ".write": "auth != null && auth.uid === 'rGJbVzuhLnYfuEgdToE1UYOFHpo1'"
         }
       }
