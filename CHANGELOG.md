@@ -2,6 +2,24 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.5.0] - 2026-12-09
+
+### Adicionado
+
+- **Códigos para enviar (admin):** lista os participantes com o código de consulta, com busca, “Copiar código”, “Copiar mensagem” e link direto para o WhatsApp. Serve para distribuir o código a quem já participava antes da consulta existir.
+- Exportação CSV passa a incluir a coluna **Código**.
+- Aviso na consulta pública: quem ainda não tem código deve pedir ao organizador.
+
+### Corrigido
+
+- **Sincronizar consulta** agora gera código novo para cadastro com código ausente, inválido ou duplicado (o primeiro cadastro mantém o código); a gravação continua atômica (se falhar, nenhum código fica pela metade).
+- A busca de **Códigos para enviar** aceita nome ou código.
+- Sincronizações simultâneas são bloqueadas, evitando códigos órfãos no nó `consulta`.
+
+### Testes
+
+- Estrutura inicial em `tests/`: unitários das funções puras (incluindo rateio, conciliação e códigos) e um e2e Playwright em modo demo para o fluxo de cadastro antigo.
+
 ## [1.4.0] - 2026-12-09
 
 ### Adicionado

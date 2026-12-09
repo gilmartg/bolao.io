@@ -157,7 +157,8 @@
   <div class="card-pub" id="cardConsulta" style="margin-top:16px;">
     <h2>🔎 Consultar meu cadastro</h2>
     <div id="meusCodigos" style="margin-bottom:10px;"></div>
-    <input type="text" id="consCodigo" class="input-nome" placeholder="Código de 6 caracteres" maxlength="6" autocapitalize="characters" autocomplete="off" style="margin-bottom:10px; text-transform:uppercase;" />
+    <input type="text" id="consCodigo" class="input-nome" placeholder="Código de 6 caracteres" maxlength="6" autocapitalize="characters" autocomplete="off" style="margin-bottom:6px; text-transform:uppercase;" />
+    <p style="font-size:0.8rem; color:#475569; margin:0 0 10px;">Ainda não tem seu código? Peça ao organizador do bolão.</p>
     <button class="btn-principal" style="margin-top:0; font-size:1.1rem;" onclick="APP.publico.consultar()">Consultar</button>
     <div id="consSaida" style="margin-top:12px; color:#111827;"></div>
     <button class="btn-principal" style="background:#475569; font-size:1rem;" onclick="APP.publico.compartilhar()">📤 Compartilhar este bolão</button>
@@ -315,8 +316,12 @@
 
     <div class="card" style="border-color:#a78bfa;">
       <h2>🔎 Consulta pública</h2>
-      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Gera o código de consulta de quem ainda não tem e publica nome, jogos e status de pagamento para o participante consultar. Rode uma vez após publicar as regras novas e depois de restaurar backup antigo.</p>
-      <button class="sec" onclick="APP.admin.sincronizarConsulta()" style="background:#a78bfa; color:#fff;">Sincronizar consulta</button>
+      <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;">Gera o código de consulta de quem ainda não tem e publica nome, jogos e status de pagamento para o participante consultar. Quem já participava não tem código: sincronize e use <b>Códigos para enviar</b> para mandar a cada pessoa.</p>
+      <div class="row">
+        <button class="sec" onclick="APP.admin.sincronizarConsulta()" style="background:#a78bfa; color:#fff;">Sincronizar consulta</button>
+        <button class="sec" onclick="APP.admin.mostrarCodigos()">📋 Códigos para enviar</button>
+      </div>
+      <div id="codigosAdmin" style="margin-top:10px;"></div>
     </div>
 
     <div class="card">
@@ -386,13 +391,15 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.4.0"
+    versao: "1.5.0"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
   const ADMIN_UID = "rGJbVzuhLnYfuEgdToE1UYOFHpo1";
 
   let estado = { participantes: {}, caixa: {}, custoJogos: 0 };
+  let CODIGOS_ADMIN = [];
+  let sincronizandoConsulta = false;
   let isAdmin = false;
   let registro = {};
   let registroCarregado = false;
@@ -503,6 +510,44 @@
     pago, status,
     data: p.data || new Date().toISOString()
   });
+  const codigoValido = (c) => /^[A-Z0-9]{6}$/.test(String(c || ''));
+
+  // Mantém o código atual se for válido e ainda não usado; senão gera outro único.
+  const codigoUnico = (atual, usados, gerar) => {
+    const c = codigoValido(atual) ? String(atual) : '';
+    if (c && !usados.has(c)) { usados.add(c); return { codigo: c, novo: false }; }
+    let novo;
+    do { novo = gerar(); } while (usados.has(novo));
+    usados.add(novo);
+    return { codigo: novo, novo: true };
+  };
+
+  // Link público da consulta: ?b=<bolão>&c=<código> (o principal dispensa b).
+  const linkConsulta = (base, bid, codigo) => {
+    const url = String(base || '').split('#')[0];
+    const sep = url.includes('?') ? '&' : '?';
+    const params = [];
+    if (bid && bid !== 'principal') params.push('b=' + encodeURIComponent(bid));
+    params.push('c=' + encodeURIComponent(codigo));
+    return url + sep + params.join('&');
+  };
+
+  // Mensagem pronta para o organizador enviar no WhatsApp (texto puro, sem HTML).
+  const mensagemCodigo = (nome, codigo, link, nomeBolao) => {
+    const limpar = (v) => String(v || '').replace(/[*_~`\r\n]/g, ' ').trim();
+    return `🍀 ${limpar(nomeBolao) || 'Bolão'}: ${limpar(nome) || 'participante'}, seu código de consulta é ${codigo}.\nConsulte seus jogos e o pagamento aqui: ${link}`;
+  };
+
+  // Lista de códigos por participante, ordenada por nome, para o admin distribuir.
+  function codigosDeParticipantes(participantes, base, bid) {
+    return Object.entries(participantes || {})
+      .filter(([, p]) => p && typeof p === 'object')
+      .map(([id, p]) => {
+        const codigo = codigoValido(p.codigo) ? String(p.codigo) : '';
+        return { id, nome: String(p.nome || '?'), codigo, link: codigo ? linkConsulta(base, bid, codigo) : '' };
+      })
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
 
   // Divide o prêmio de cada faixa entre os jogos vencedores (em centavos, sem perder nem criar dinheiro).
   function calcularRateio({ grupos, premios, incluirPendentes }) {
@@ -1722,29 +1767,95 @@
       },
 
       sincronizarConsulta: async function() {
-        if (!isAdmin) return;
+        if (!isAdmin || sincronizandoConsulta) return;
+        sincronizandoConsulta = true;
+        try { await this.executarSincronizacao(); }
+        finally { sincronizandoConsulta = false; }
+      },
+
+      executarSincronizacao: async function() {
         const ids = Object.keys(estado.participantes).filter(id => estado.participantes[id] && typeof estado.participantes[id] === 'object');
         if (!ids.length) return alert('Sem participantes.');
-        const usados = new Set(ids.map(id => estado.participantes[id].codigo).filter(Boolean));
-        const updates = {};
+        const usados = new Set();
+        const updates = {}, novosCodigos = {};
         let novos = 0;
         ids.forEach(id => {
           const p = estado.participantes[id];
-          let cod = p.codigo;
-          if (!cod) { do { cod = gerarCodigo(6); } while (usados.has(cod)); usados.add(cod); updates[`participantes/${id}/codigo`] = cod; novos++; }
+          const escolha = codigoUnico(p.codigo, usados, () => gerarCodigo(6));
+          const cod = escolha.codigo;
+          if (escolha.novo) {
+            updates[`participantes/${id}/codigo`] = cod;
+            novosCodigos[id] = cod;
+            novos++;
+          }
           const pago = Number(p.pago) || 0;
           updates[`consulta/${cod}`] = consultaDe(p, pago, pago >= CFG.valorCota ? 'pago' : 'pendente');
         });
         if (!confirm(`Publicar a consulta de ${ids.length} cadastro(s)? ${novos} receberá(ão) um código novo.`)) return;
-        try { await update(ref(db, caminho()), updates); alert(`Consulta sincronizada: ${ids.length} cadastro(s), ${novos} código(s) novo(s).`); }
-        catch (e) { alert('Erro ao sincronizar: ' + e.message + '\n\nConfira se as regras novas do Firebase foram publicadas (nó "consulta").'); }
+        try {
+          await update(ref(db, caminho()), updates);
+        } catch (e) {
+          alert('Erro ao sincronizar: ' + e.message + '\n\nConfira se as regras novas do Firebase foram publicadas (nó "consulta").\n\nNenhum código foi gravado (a atualização é atômica).');
+          return;
+        }
+        Object.entries(novosCodigos).forEach(([id, cod]) => { estado.participantes[id] = { ...estado.participantes[id], codigo: cod }; });
+        alert(`Consulta sincronizada: ${ids.length} cadastro(s), ${novos} código(s) novo(s).\n\nUse "Códigos para enviar" para mandar o código a cada pessoa.`);
+        this.mostrarCodigos();
+      },
+
+      mostrarCodigos: function() {
+        if (!isAdmin) return;
+        const el = document.getElementById('codigosAdmin');
+        if (!el) return;
+        const base = location.origin === 'null' || location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname;
+        CODIGOS_ADMIN = codigosDeParticipantes(estado.participantes, base, BID);
+        const com = CODIGOS_ADMIN.filter(x => x.codigo).length;
+        const falta = CODIGOS_ADMIN.length - com;
+        el.innerHTML = `<div class="msg">${com} de ${CODIGOS_ADMIN.length} cadastro(s) com código.${falta ? ` ${falta} sem código: use “Sincronizar consulta”.` : ''}</div>
+          <input id="buscaCodigos" placeholder="🔍 Buscar nome ou código..." oninput="APP.admin.filtrarCodigos()" style="margin-bottom:8px;">
+          <div id="listaCodigos"></div>`;
+        this.filtrarCodigos();
+      },
+
+      filtrarCodigos: function() {
+        const el = document.getElementById('listaCodigos');
+        if (!el) return;
+        const esc = APP.utils.esc;
+        const termo = normNome(document.getElementById('buscaCodigos')?.value || '');
+        const lista = CODIGOS_ADMIN.filter(x => !termo || normNome(x.nome).includes(termo) || (x.codigo && normNome(x.codigo).includes(termo)));
+        if (!lista.length) { el.innerHTML = '<div class="empty">Nada encontrado.</div>'; return; }
+        el.innerHTML = lista.map(x => {
+          if (!x.codigo) return `<div class="item"><div class="top"><strong>${esc(x.nome)}</strong><span class="badge no">sem código</span></div></div>`;
+          const msg = mensagemCodigo(x.nome, x.codigo, x.link, CFG.nome);
+          const wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
+          return `<div class="item">
+            <div class="top"><strong>${esc(x.nome)}</strong><span class="badge ok" style="font-family:monospace; letter-spacing:1px;">${esc(x.codigo)}</span></div>
+            <div class="row" style="margin-top:6px;">
+              <button class="sm" data-copiar-cod="${esc(x.codigo)}">Copiar código</button>
+              <button class="sm sec" data-copiar-msg="${esc(x.codigo)}">Copiar mensagem</button>
+              <a class="sm" style="display:inline-flex; align-items:center; justify-content:center; background:#25D366; color:#fff; text-decoration:none; border-radius:6px; padding:8px 10px; font-size:.8rem;" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </div>
+          </div>`;
+        }).join('');
+        el.querySelectorAll('button[data-copiar-cod]').forEach(b => b.addEventListener('click', () => this.copiarCodigo(b.dataset.copiarCod, false)));
+        el.querySelectorAll('button[data-copiar-msg]').forEach(b => b.addEventListener('click', () => this.copiarCodigo(b.dataset.copiarMsg, true)));
+      },
+
+      copiarCodigo: function(codigo, mensagem) {
+        const item = CODIGOS_ADMIN.find(x => x.codigo === codigo);
+        if (!item) return;
+        const texto = mensagem ? mensagemCodigo(item.nome, item.codigo, item.link, CFG.nome) : item.codigo;
+        const ok = () => alert(mensagem ? 'Mensagem copiada! Cole no WhatsApp da pessoa.' : 'Código copiado!');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(texto).then(ok, () => prompt('Copie:', texto));
+        } else prompt('Copie:', texto);
       },
 
       exportarExcel: function() {
         const ps = Object.values(objetoPlano(estado.participantes));
         if (!ps.length) return alert("Nenhum participante.");
         const n = Math.max(1, ...ps.map(p => (Array.isArray(p.jogos) ? p.jogos : []).length));
-        let csv = "Nome;" + Array.from({ length: n }, (_, i) => `Jogo ${i + 1}`).join(';') + ";Status;Pago (R$);Data\n";
+        let csv = "Nome;Código;" + Array.from({ length: n }, (_, i) => `Jogo ${i + 1}`).join(';') + ";Status;Pago (R$);Data\n";
         const escCsv = APP.utils.csvEscape;
         ps.forEach(p => {
           const pago = Number(p.pago) || 0;
@@ -1753,7 +1864,7 @@
           if (p.data) { const d = new Date(p.data); if (!isNaN(d.getTime())) dataFormatada = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR'); }
           const jogosArr = Array.isArray(p.jogos) ? p.jogos : [];
           const jogos = Array.from({ length: n }, (_, i) => escCsv(jogosArr[i] || ''));
-          csv += `${escCsv(p.nome)};${jogos.join(';')};${escCsv(status)};${escCsv(pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
+          csv += `${escCsv(p.nome)};${escCsv(p.codigo || '')};${jogos.join(';')};${escCsv(status)};${escCsv(pago.toFixed(2).replace('.', ','))};${escCsv(dataFormatada)}\n`;
         });
         const blob = new Blob(["﻿" + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement("a");
@@ -1932,6 +2043,8 @@
         Object.keys(LIM).forEach(k => delete LIM[k]);
         document.getElementById('saidaConf').innerHTML = '';
         document.getElementById('saidaRateio').innerHTML = '';
+        document.getElementById('codigosAdmin').innerHTML = '';
+        CODIGOS_ADMIN = [];
         document.getElementById('inputCusto').value = '';
         ouvirConfig();
         ouvirResultado();

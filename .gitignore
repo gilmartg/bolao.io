@@ -9,3 +9,9 @@ backups/
 .env
 .env.*
 *.log
+
+# Testes
+node_modules/
+tests/out/
+test-results/
+playwright-report/
