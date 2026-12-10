@@ -2,6 +2,14 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.5.2] - 2026-12-09
+
+### Alterado
+
+- Na revisão do cadastro, **Confirmar e gerar PIX** passa a ser o botão principal, com a quantidade de pessoas e o total no rótulo; **Cadastrar outra pessoa** vira o botão secundário abaixo.
+- O rótulo mostra **Confirmar cadastro** (e **Ver pagamento** na barra do lote) quando não há PIX disponível para o total, por exemplo lote com mais de uma pessoa sem chave Pix configurada.
+- O total previsto considera os centavos de identificação já atribuídos ao lote.
+
 ## [1.5.1] - 2026-12-09
 
 ### Alterado
