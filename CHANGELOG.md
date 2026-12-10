@@ -2,6 +2,14 @@
 
 Todas as versões publicadas devem ter uma tag `vX.Y.Z` e uma entrada aqui.
 
+## [1.5.1] - 2026-12-09
+
+### Alterado
+
+- **Consulta pública recolhida:** o bloco “Consultar meu cadastro” agora abre ao clicar e abre automaticamente quando o link tem `?c=CODIGO`.
+- Removido o botão **Compartilhar este bolão**; o organizador continua com **Copiar link público** no admin.
+- Quando há grupo configurado, a consulta mostra o link **Peça no grupo** para o participante pedir o código ao organizador.
+
 ## [1.5.0] - 2026-12-09
 
 ### Adicionado

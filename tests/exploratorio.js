@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
 const KEY = 'bolao_demo_db_v1';
-const VERSAO = '1.5.0';
+const VERSAO = '1.5.1';
 const EXTRAS = Number(process.env.STRESS_N || 196);
 
 async function resetar(page) {
@@ -24,6 +24,13 @@ async function entrarAdmin(page) {
 async function irParaCaixa(page) {
   await page.click('.tabbar button[data-tab="fin"]');
   await expect(page.getByRole('button', { name: /Sincronizar consulta/ })).toBeVisible();
+}
+
+async function abrirConsulta(page) {
+  await page.evaluate(() => {
+    const card = document.getElementById('cardConsulta');
+    if (card && !card.open) card.open = true;
+  });
 }
 
 async function banco(page) {
@@ -201,9 +208,34 @@ test('exploratório: XSS no nome não executa e CSV neutraliza fórmulas', async
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });
 
+test('exploratório: consulta recolhida, sem compartilhar e com pedido no grupo', async ({ page }) => {
+  await resetar(page);
+  await page.goto('/index.html?demo=1');
+  const card = page.locator('#cardConsulta');
+  await expect(card).toBeVisible();
+  await expect(card).toHaveJSProperty('open', false);
+  await expect(page.getByRole('button', { name: /Compartilhar este bolão/ })).toHaveCount(0);
+  await expect(page.locator('#consCodigo')).toBeHidden();
+  await page.screenshot({ path: 'out/consulta-recolhida.png', fullPage: true });
+
+  await page.locator('#cardConsulta summary').click();
+  await expect(card).toHaveJSProperty('open', true);
+  await expect(page.locator('#consCodigo')).toBeVisible();
+  const link = page.locator('#linkPedirCodigo');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', /^https:\/\//);
+  await expect(page.locator('#pedirCodigoTexto')).toBeHidden();
+  await page.screenshot({ path: 'out/consulta-aberta.png', fullPage: true });
+
+  await page.goto('/index.html?demo=1&c=ANA234');
+  await expect(card).toHaveJSProperty('open', true);
+  await expect(page.locator('#consSaida')).toContainText('Ana Souza');
+});
+
 test('exploratório: consulta inválida, inexistente e minúscula', async ({ page }) => {
   await resetar(page);
   await page.goto('/index.html?demo=1');
+  await abrirConsulta(page);
   const consultar = page.getByRole('button', { name: 'Consultar', exact: true });
 
   await page.fill('#consCodigo', 'abc');
