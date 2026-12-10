@@ -46,6 +46,8 @@
   .btn-principal { background: var(--primary); color: #fff; border: none; padding: 16px; border-radius: 8px; font-size: 1.3rem; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
   .btn-principal:hover { background: var(--primary-hover); }
   .btn-confirmar-jogos { background: var(--accent); color: #000; border: none; padding: 14px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+  .btn-secundario { background: #475569; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; width: 100%; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+  .btn-secundario:hover { background: #64748b; }
   .pix-box { display: none; text-align: center; margin-top: 20px; background: #f3f4f6; padding: 15px; border-radius: 8px; border: 2px solid var(--primary); }
   .pix-box img { max-width: 100%; height: auto; margin-bottom: 10px; border: 2px solid #ccc; border-radius: 8px; }
   .pix-code { background: #fff; border: 2px dashed var(--primary); padding: 12px; font-size: 0.85rem; word-break: break-all; color: #000; border-radius: 4px; cursor: pointer; margin-bottom: 10px; font-weight: bold; }
@@ -128,8 +130,8 @@
     <div id="areaRevisao" class="revisao-bloco">
       <label>Confira seus jogos:</label>
       <div id="pubRevisao"></div>
-      <button class="btn-principal" style="margin-top: 15px;" onclick="APP.publico.confirmarParticipante()">✓ Confirmar e cadastrar outra pessoa</button>
-      <button class="btn-confirmar-jogos" id="btnGerarPix" style="background:#0ea5e9; color:#fff;" onclick="APP.publico.gerarPix()">💠 Gerar PIX</button>
+      <button class="btn-principal" id="btnGerarPix" style="margin-top: 15px;" onclick="APP.publico.gerarPix()">✓ Confirmar e gerar PIX</button>
+      <button class="btn-secundario" id="btnCadastrarOutra" onclick="APP.publico.confirmarParticipante()">➕ Cadastrar outra pessoa</button>
     </div>
 
     <div id="pixArea" class="pix-box">
@@ -392,7 +394,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.5.1"
+    versao: "1.5.2"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -831,7 +833,7 @@
         document.getElementById('areaRevisao').style.display = 'block';
         for (let i = 1; i <= CFG.jogos; i++) document.getElementById(`bolinhas-${i}`).innerHTML = jogosTemporarios[i].map(n => `<div class="bolinha">${APP.utils.esc(n)}</div>`).join('');
         const bPix = document.getElementById('btnGerarPix');
-        if (bPix) bPix.innerText = `💠 Gerar PIX · ${LOTE.length + 1} pessoa(s) · ${APP.utils.brl((LOTE.length + 1) * Number(CFG.valorCota))}${CFG.centavos ? ' + centavos' : ''}`;
+        if (bPix) bPix.innerHTML = this.textoBotaoPix(this.totalPrevisto());
         if (!isRestore) this.salvarProgresso();
       },
 
@@ -854,6 +856,22 @@
       totalLote: function() {
         const c = (CFG.centavos && LOTE_INFO) ? (Number(LOTE_INFO.c) || 0) : 0;
         return (LOTE.length * centsDe(CFG.valorCota) + c) / 100;
+      },
+
+      totalPrevisto: function() {
+        const c = (CFG.centavos && LOTE_INFO) ? (Number(LOTE_INFO.c) || 0) : 0;
+        return ((LOTE.length + 1) * centsDe(CFG.valorCota) + c) / 100;
+      },
+
+      podePix: function(total) {
+        return !!APP.utils.pixCodigo(total);
+      },
+
+      textoBotaoPix: function(total) {
+        const n = LOTE.length + 1;
+        const sufixo = (CFG.centavos && !LOTE_INFO) ? ' + centavos' : '';
+        const acao = this.podePix(total) ? 'Confirmar e gerar PIX' : 'Confirmar cadastro';
+        return `<span>✓ ${acao}</span> <span style="display:block; font-size:0.78em; font-weight:600; margin-top:2px;">${n} pessoa${n > 1 ? 's' : ''} · ${APP.utils.brl(total)}${sufixo}</span>`;
       },
 
       // Cada lote (várias pessoas pagas num só PIX) ganha um id e, se ativado, centavos de identificação.
@@ -964,9 +982,12 @@
         if (!el) return;
         if (!LOTE.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
         el.style.display = 'block';
+        const total = this.totalLote();
+        const n = LOTE.length;
+        const acaoPix = this.podePix(total) ? '💠 Gerar PIX' : '💠 Ver pagamento';
         el.innerHTML = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:#ecfdf5; border:2px dashed #34d399; border-radius:10px; padding:10px; color:#065f46;">
-          <strong style="flex:1;">🧺 Lote: ${LOTE.length} pessoa(s) · ${APP.utils.brl(this.totalLote())}</strong>
-          <button class="btn-editar" style="background:#0ea5e9;" onclick="APP.publico.gerarPixLote()">💠 Gerar PIX</button>
+          <strong style="flex:1;">🧺 Lote: ${n} pessoa${n > 1 ? 's' : ''} · ${APP.utils.brl(total)}</strong>
+          <button class="btn-editar" style="background:#0ea5e9;" onclick="APP.publico.gerarPixLote()">${acaoPix}</button>
           <button class="btn-editar" style="background:#dc2626;" onclick="APP.publico.limparLote()">🗑 Limpar</button>
         </div>`;
       },
@@ -1030,8 +1051,8 @@
       confirmarParticipante: async function() {
         const p = this.jogosRevisao();
         if (!p) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
-        const btn = document.querySelector('#areaRevisao .btn-principal');
-        const txtOriginal = btn.innerText;
+        const btn = document.getElementById('btnCadastrarOutra');
+        const txtOriginal = btn.innerHTML;
         btn.innerText = "Salvando no servidor...";
         btn.disabled = true;
         try {
@@ -1047,7 +1068,7 @@
           console.error("ERRO FIREBASE:", error);
           alert("Erro de Conexão. Verifique sua internet.\n\nDetalhes: " + error.message);
         } finally {
-          btn.innerText = txtOriginal;
+          btn.innerHTML = txtOriginal;
           btn.disabled = false;
         }
       },
@@ -1056,7 +1077,7 @@
         const p = this.jogosRevisao();
         if (!p) return alert("Erro interno: Jogo inválido detectado. Tente novamente.");
         const btn = document.getElementById('btnGerarPix');
-        const txtOriginal = btn.innerText;
+        const txtOriginal = btn.innerHTML;
         btn.innerText = "Salvando no servidor...";
         btn.disabled = true;
         try {
@@ -1068,7 +1089,7 @@
           console.error("ERRO FIREBASE:", error);
           alert("Erro de Conexão. Verifique sua internet.\n\nDetalhes: " + error.message);
         } finally {
-          btn.innerText = txtOriginal;
+          btn.innerHTML = txtOriginal;
           btn.disabled = false;
         }
       },

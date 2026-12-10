@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
 const KEY = 'bolao_demo_db_v1';
-const VERSAO = '1.5.1';
+const VERSAO = '1.5.2';
 const EXTRAS = Number(process.env.STRESS_N || 196);
 
 async function resetar(page) {
@@ -35,6 +35,15 @@ async function abrirConsulta(page) {
 
 async function banco(page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY);
+}
+
+async function cadastrarCompleto(page, nome) {
+  await page.fill('#pubNome', nome);
+  await page.getByRole('button', { name: 'Cadastrar Jogos', exact: true }).click();
+  await expect(page.locator('#areaJogos')).toBeVisible();
+  await page.getByRole('button', { name: /Completar todos os jogos/ }).click();
+  await page.getByRole('button', { name: 'Confirmar Jogos', exact: true }).click();
+  await expect(page.locator('#areaRevisao')).toBeVisible();
 }
 
 test('exploratório: lote grande de cadastros legados, códigos únicos e consultáveis', async ({ page }) => {
@@ -334,6 +343,58 @@ test('exploratório: sincronizações concorrentes não deixam códigos órfãos
   expect(codes).toHaveLength(24);
   expect(new Set(codes).size).toBe(24);
   expect(Object.keys(t.bolao.consulta).sort()).toEqual([...new Set(codes)].sort());
+});
+
+test('exploratório: revisão prioriza PIX com total e deixa cadastrar outra pessoa em segundo', async ({ page }) => {
+  test.setTimeout(90_000);
+  await resetar(page);
+  await page.goto('/index.html?demo=1');
+  await cadastrarCompleto(page, 'Pessoa Um');
+
+  const pix = page.locator('#btnGerarPix');
+  const outra = page.locator('#btnCadastrarOutra');
+  await expect(pix).toHaveText(/Confirmar e gerar PIX\s+1 pessoa · R\$ 20,00/);
+  await expect(outra).toHaveText(/Cadastrar outra pessoa/);
+  const bPix = await pix.boundingBox();
+  const bOutra = await outra.boundingBox();
+  expect(bPix.y).toBeLessThan(bOutra.y);
+  await page.screenshot({ path: 'out/revisao-pix.png', fullPage: true });
+
+  await outra.click();
+  await expect(page.locator('#areaInicial')).toBeVisible();
+  await expect(page.locator('#barraLote')).toContainText('1 pessoa');
+  await expect(page.locator('#barraLote')).toContainText('R$ 20,00');
+
+  await cadastrarCompleto(page, 'Pessoa Dois');
+  await expect(page.locator('#btnGerarPix')).toHaveText(/Confirmar cadastro\s+2 pessoas · R\$ 40,00/);
+
+  await page.locator('#btnGerarPix').click();
+  await expect(page.locator('#pixArea')).toBeVisible();
+  await expect(page.locator('#pixSem')).toBeVisible();
+  await expect(page.locator('#pixPagar')).toBeHidden();
+  await expect(page.locator('#mensagemSucesso')).toContainText('2');
+});
+
+test('exploratório: PIX configurado mostra total e centavos no botão principal', async ({ page }) => {
+  test.setTimeout(90_000);
+  await resetar(page);
+  await page.evaluate((key) => {
+    const t = JSON.parse(localStorage.getItem(key));
+    t.bolao.config = {
+      nome: 'Bolão Teste', sub: 'Teste', valorCota: 20, jogos: 3, dezenas: 6, max: 60,
+      grupo: '', pixChave: 'teste@exemplo.com', pixNome: 'BOLAO TESTE', pixCidade: 'SAO PAULO', centavos: true,
+    };
+    localStorage.setItem(key, JSON.stringify(t));
+  }, KEY);
+  await page.goto('/index.html?demo=1');
+  await cadastrarCompleto(page, 'Pessoa Pix');
+
+  const pix = page.locator('#btnGerarPix');
+  await expect(pix).toHaveText(/Confirmar e gerar PIX\s+1 pessoa · R\$ 20,00 \+ centavos/);
+  await pix.click();
+  await expect(page.locator('#pixPagar')).toBeVisible();
+  await expect(page.locator('#pixQr svg')).toHaveCount(1);
+  await expect(page.locator('#pixValorTotal')).toHaveText(/Total: R\$ 20,\d{2} \(inclui R\$ 0,\d{2} para identificar seu pagamento\)/);
 });
 
 test('exploratório: multi-bolão grava no nó certo e o link leva ?b=', async ({ page }) => {
