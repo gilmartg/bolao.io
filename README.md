@@ -85,7 +85,7 @@ Quem já participava antes da consulta existir não tem código. O admin resolve
 2. Clique em **Códigos para enviar**, busque a pessoa e use **Copiar mensagem** ou **WhatsApp**. A mensagem já traz o link `?c=CODIGO`.
 3. A **Baixar Planilha (.CSV)** também inclui a coluna `Código`, para quem preferir distribuir por outro canal.
 
-A consulta pública continua sendo só por código; não existe busca por nome, para não expor os cadastros.
+A consulta pública continua sendo só por código; não existe busca por nome, para não expor os cadastros. O bloco **Consultar meu cadastro** fica recolhido na página e abre sozinho quando o link traz `?c=CODIGO`; sem grupo configurado, o texto orienta a pedir o código ao organizador.
 
 ### Publicar as regras
 

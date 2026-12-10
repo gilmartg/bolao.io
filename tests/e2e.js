@@ -8,7 +8,7 @@ test('cadastro antigo ganha código e admin copia a mensagem', async ({ page, co
   page.on('dialog', (d) => d.accept());
 
   await page.goto('/index.html?demo=reset');
-  await expect(page.locator('#versaoApp')).toHaveText('1.5.0');
+  await expect(page.locator('#versaoApp')).toHaveText('1.5.1');
 
   // Simula um cadastro antigo: remove o código do João e a consulta dele.
   await page.evaluate(() => {
@@ -19,7 +19,7 @@ test('cadastro antigo ganha código e admin copia a mensagem', async ({ page, co
     localStorage.setItem(KEY, JSON.stringify(t));
   });
   await page.goto('/index.html?demo=1');
-  await expect(page.locator('#versaoApp')).toHaveText('1.5.0');
+  await expect(page.locator('#versaoApp')).toHaveText('1.5.1');
 
   await page.locator('#publicFooter').getByText('Área do Administrador').click();
   await page.fill('#adminEmail', 'demo@teste.com');
@@ -51,7 +51,7 @@ test('cadastro antigo ganha código e admin copia a mensagem', async ({ page, co
   expect(copiado).toContain(codigo);
   expect(copiado).toContain('João Lima');
 
-  await expect(page.locator('#cardConsulta')).toContainText('Ainda não tem seu código? Peça ao organizador do bolão.');
+  await expect(page.locator('#cardConsulta')).toContainText('Ainda não tem seu código?');
 
   await page.screenshot({ path: 'out/codigos-legado.png', fullPage: true });
 

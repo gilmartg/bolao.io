@@ -154,15 +154,16 @@
 
   <div class="card-pub" id="cardResultado" style="display:none; margin-top:16px;"></div>
 
-  <div class="card-pub" id="cardConsulta" style="margin-top:16px;">
-    <h2>🔎 Consultar meu cadastro</h2>
-    <div id="meusCodigos" style="margin-bottom:10px;"></div>
-    <input type="text" id="consCodigo" class="input-nome" placeholder="Código de 6 caracteres" maxlength="6" autocapitalize="characters" autocomplete="off" style="margin-bottom:6px; text-transform:uppercase;" />
-    <p style="font-size:0.8rem; color:#475569; margin:0 0 10px;">Ainda não tem seu código? Peça ao organizador do bolão.</p>
-    <button class="btn-principal" style="margin-top:0; font-size:1.1rem;" onclick="APP.publico.consultar()">Consultar</button>
-    <div id="consSaida" style="margin-top:12px; color:#111827;"></div>
-    <button class="btn-principal" style="background:#475569; font-size:1rem;" onclick="APP.publico.compartilhar()">📤 Compartilhar este bolão</button>
-  </div>
+  <details class="card-pub" id="cardConsulta" style="margin-top:16px;">
+    <summary style="cursor:pointer; font-size:1.15rem; font-weight:bold; color:var(--bg-public); padding:2px 0;">🔎 Consultar meu cadastro</summary>
+    <div style="margin-top:12px;">
+      <div id="meusCodigos" style="margin-bottom:10px;"></div>
+      <input type="text" id="consCodigo" class="input-nome" placeholder="Código de 6 caracteres" maxlength="6" autocapitalize="characters" autocomplete="off" style="margin-bottom:6px; text-transform:uppercase;" />
+      <p style="font-size:0.8rem; color:#475569; margin:0 0 10px;">Ainda não tem seu código? <span id="pedirCodigoTexto">Peça ao organizador do bolão.</span><a id="linkPedirCodigo" href="#" target="_blank" rel="noopener noreferrer" style="display:none; color:#2563eb; text-decoration:underline;">Peça no grupo.</a></p>
+      <button class="btn-principal" style="margin-top:0; font-size:1.1rem;" onclick="APP.publico.consultar()">Consultar</button>
+      <div id="consSaida" style="margin-top:12px; color:#111827;"></div>
+    </div>
+  </details>
 </div>
 
 <div class="footer" id="publicFooter">🍀 Boa sorte a todos! <br><span onclick="APP.admin.login()" style="opacity:0.5;">Área do Administrador</span><div style="font-size:0.7rem; opacity:0.35; margin-top:6px;">v<span id="versaoApp">1.1.0</span></div></div>
@@ -391,7 +392,7 @@
     },
     pixCopiaCola: "00020126360014br.gov.bcb.pix0114+5511953326997520400005303986540520.005802BR5921GILMAR TORQUATO GOMES6009Sao Paulo62210517daqr735456801956963042671",
     valorCota: 20.00,
-    versao: "1.5.0"
+    versao: "1.5.1"
   };
 
   // UID do administrador no Firebase Authentication. Não é segredo; a barreira real são as regras do Firebase.
@@ -868,15 +869,6 @@
         for (let i = 1; i <= CFG.jogos; i++) this.gerarAleatorio(String(i));
       },
 
-      compartilhar: function() {
-        const base = location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname;
-        const url = base + (BID === 'principal' ? '' : `?b=${BID}`);
-        const texto = `🍀 ${CFG.nome} — entre no bolão: ${url}`;
-        if (navigator.share) navigator.share({ title: CFG.nome, text: texto, url }).catch(() => {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => alert('Link copiado!'), () => prompt('Copie o link:', url));
-        else prompt('Copie o link:', url);
-      },
-
       chaveCodigos: () => 'bolao_codigos_' + BID,
 
       guardarCodigo: function(codigo, nome) {
@@ -903,6 +895,8 @@
         const esc = APP.utils.esc;
         const entrada = document.getElementById('consCodigo');
         const out = document.getElementById('consSaida');
+        const card = document.getElementById('cardConsulta');
+        if (card && 'open' in card) card.open = true;
         const c = String(typeof cod === 'string' ? cod : entrada.value).trim().toUpperCase();
         if (!/^[A-Z0-9]{6}$/.test(c)) { out.innerHTML = '<p style="color:#b91c1c;">Código inválido. Use os 6 caracteres que apareceram no cadastro.</p>'; return; }
         entrada.value = c;
@@ -2332,6 +2326,19 @@
     $('linkGrupo').style.display = grupo ? 'flex' : 'none';
     $('txtGrupo').style.display = grupo ? 'block' : 'none';
     if (grupo) $('linkGrupo').href = grupo;
+    const pedirTexto = document.getElementById('pedirCodigoTexto');
+    const pedirLink = document.getElementById('linkPedirCodigo');
+    if (pedirTexto && pedirLink) {
+      if (grupo) {
+        pedirTexto.style.display = 'none';
+        pedirLink.href = grupo;
+        pedirLink.style.display = 'inline';
+      } else {
+        pedirLink.style.display = 'none';
+        pedirLink.removeAttribute('href');
+        pedirTexto.style.display = 'inline';
+      }
+    }
     if (isAdmin) APP.admin.configNaTela();
   };
 
